@@ -1,0 +1,112 @@
+package app.minilauncher;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.Typeface;
+import android.view.View;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
+
+/**
+ * One month in a rounded card. The offset is in months from this month (0 = now).
+ * Today is circled when this card shows the current month.
+ */
+final class MonthView extends View {
+    private static final int WEEK_ROWS = 6;
+    private static final int BORDER_DIM = 0x55FFFFFF;
+
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint border = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF box = new RectF();
+    private final float density;
+    private int offset;
+    private boolean centre;
+
+    MonthView(Context c) {
+        super(c);
+        density = c.getResources().getDisplayMetrics().density;
+        ring.setStyle(Paint.Style.STROKE);
+        ring.setColor(Ui.TEXT);
+        border.setStyle(Paint.Style.STROKE);
+    }
+
+    /** Shows the month {@code monthOffset} months from now. {@code highlight} marks the centre card. */
+    void setMonth(int monthOffset, boolean highlight) {
+        offset = monthOffset;
+        centre = highlight;
+        invalidate();
+    }
+
+    @Override
+    protected void onDraw(Canvas cv) {
+        float w = getWidth();
+        float h = getHeight();
+        float stroke = (centre ? 2 : 1) * density;
+        border.setStrokeWidth(stroke);
+        border.setColor(centre ? Ui.TEXT : BORDER_DIM);
+        float radius = 28 * density;
+        box.set(stroke / 2, stroke / 2, w - stroke / 2, h - stroke / 2);
+        cv.drawRoundRect(box, radius, radius, border);
+
+        Calendar today = Calendar.getInstance();
+        Calendar shown = (Calendar) today.clone();
+        shown.add(Calendar.MONTH, offset);
+        shown.set(Calendar.DAY_OF_MONTH, 1);
+        int lead = (shown.get(Calendar.DAY_OF_WEEK) - shown.getFirstDayOfWeek() + 7) % 7;
+        int days = shown.getActualMaximum(Calendar.DAY_OF_MONTH);
+        int todayNum = today.get(Calendar.DAY_OF_MONTH);
+
+        float pad = 14 * density;
+        float titleH = 30 * density;
+        float headH = 18 * density;
+        float gridTop = pad + titleH + headH;
+        float cellW = (w - 2 * pad) / 7f;
+        float cellH = (h - gridTop - pad) / WEEK_ROWS;
+
+        paint.setTextAlign(Paint.Align.CENTER);
+        paint.setColor(Ui.TEXT);
+        paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        paint.setTextSize(15 * density);
+        cv.drawText(new SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(shown.getTime()),
+                w / 2, pad + titleH * 0.7f, paint);
+
+        paint.setTextSize(10 * density);
+        paint.setTypeface(Typeface.DEFAULT);
+        Calendar wd = Calendar.getInstance();
+        wd.set(Calendar.DAY_OF_WEEK, shown.getFirstDayOfWeek());
+        SimpleDateFormat fmt = new SimpleDateFormat("EEE", Locale.getDefault());
+        for (int col = 0; col < 7; col++) {
+            paint.setColor(weekend(shown.getFirstDayOfWeek(), col) ? Ui.RED : Ui.TEXT);
+            cv.drawText(fmt.format(wd.getTime()), pad + (col + 0.5f) * cellW, pad + titleH + headH * 0.7f, paint);
+            wd.add(Calendar.DAY_OF_MONTH, 1);
+        }
+
+        paint.setTextSize(13 * density);
+        for (int d = 1; d <= days; d++) {
+            int idx = lead + d - 1;
+            float cx = pad + (idx % 7 + 0.5f) * cellW;
+            float cy = gridTop + (idx / 7 + 0.5f) * cellH;
+            boolean isToday = offset == 0 && d == todayNum;
+            if (isToday) {
+                ring.setStrokeWidth(1.5f * density);
+                cv.drawCircle(cx, cy, Math.min(cellW, cellH) * 0.44f, ring);
+                paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            } else {
+                paint.setTypeface(Typeface.DEFAULT);
+            }
+            paint.setColor(weekend(shown.getFirstDayOfWeek(), idx % 7) ? Ui.RED : Ui.TEXT);
+            cv.drawText(String.valueOf(d), cx, cy - (paint.descent() + paint.ascent()) / 2, paint);
+        }
+    }
+
+    /** True for the Saturday and Sunday columns. col 0 is the first day of the week. */
+    private static boolean weekend(int firstDay, int col) {
+        int dow = (firstDay - Calendar.SUNDAY + col) % 7 + Calendar.SUNDAY;
+        return dow == Calendar.SUNDAY || dow == Calendar.SATURDAY;
+    }
+}

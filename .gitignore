@@ -1,0 +1,14 @@
+# Build output
+build/
+*.apk
+*.idsig
+
+# Signing key: keep private, never commit
+*.keystore
+
+# Device-specific output written by install.sh (contains the TV's address)
+install-log.txt
+screenshot.png
+
+# macOS
+.DS_Store
