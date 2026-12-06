@@ -35,7 +35,7 @@ public class SetupActivity extends Activity {
         String ssid = in.getStringExtra("wifi_ssid");
         String pass = in.getStringExtra("wifi_pass");
         if (ssid != null && pass != null) {
-            if (ssid.length() >= 1 && ssid.length() <= 32 && pass.length() >= 8 && pass.length() <= 63) {
+            if (WifiCode.valid(ssid, pass)) {
                 p.setWifi(ssid, pass);
                 Log.i(TAG, "settings: wifi network set");
             } else {

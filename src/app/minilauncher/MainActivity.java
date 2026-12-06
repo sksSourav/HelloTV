@@ -48,9 +48,11 @@ public class MainActivity extends Activity {
     /** When a side-box or news download failed, try again after this long. */
     private static final long FEED_RETRY_MS = 20 * 1000;
     /** Side length of the Wi-Fi QR code in the top-right box. */
-    private static final int QR_DP = 88;
+    private static final int QR_DP = 64;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    /** Set in onDestroy. Downloads that finish after this must not touch the views. */
+    private volatile boolean destroyed;
     private final SpeedMeter meter = new SpeedMeter();
     private Prefs prefs;
 
@@ -128,6 +130,12 @@ public class MainActivity extends Activity {
         meter.reset();
         handler.removeCallbacks(tick);
         handler.post(tick);
+    }
+
+    @Override
+    protected void onDestroy() {
+        destroyed = true;
+        super.onDestroy();
     }
 
     @Override
@@ -648,6 +656,7 @@ public class MainActivity extends Activity {
         News.fetch(new News.Listener() {
             @Override
             public void onSource(int source, String[] headlines, boolean ok) {
+                if (destroyed) return;
                 news[source] = headlines;
                 newsView.setText(newsLine(news));
                 newsView.setSelected(true); // starts the scroll
@@ -666,12 +675,14 @@ public class MainActivity extends Activity {
         Feeds.fetch(new Feeds.Listener() {
             @Override
             public void onRate(String text, boolean ok) {
+                if (destroyed) return;
                 rateView.setText(text);
                 feedDone(ok);
             }
 
             @Override
             public void onWeather(int city, String text, boolean ok) {
+                if (destroyed) return;
                 weatherViews[city].setText(text);
                 feedDone(ok);
             }
@@ -695,6 +706,7 @@ public class MainActivity extends Activity {
             @Override
             public void onWallpaper(Bitmap b) {
                 wallpaperBusy = false;
+                if (destroyed) return;
                 if (b != null && prefs.wallpaperOn()) wallpaper.setImageBitmap(b);
             }
         });

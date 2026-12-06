@@ -39,6 +39,8 @@ final class Prefs {
     /** Shows the Wi-Fi QR code in the top-right box. Off until turned on in Settings. */
     boolean wifiQrOn() { return sp.getBoolean("wifi_qr", false); }
     void setWifiQrOn(boolean on) { sp.edit().putBoolean("wifi_qr", on).apply(); }
+    void setWifiSsid(String ssid) { sp.edit().putString("wifi_ssid", ssid).apply(); }
+    void setWifiPass(String pass) { sp.edit().putString("wifi_pass", pass).apply(); }
     void setWifi(String ssid, String pass) { sp.edit().putString("wifi_ssid", ssid).putString("wifi_pass", pass).apply(); }
 
     /** VPN pill drawn over other apps. */

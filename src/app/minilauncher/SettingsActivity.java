@@ -1,6 +1,10 @@
 package app.minilauncher;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.text.InputType;
+import android.widget.EditText;
 import android.app.ActivityManager;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
@@ -78,12 +82,16 @@ public class SettingsActivity extends Activity {
         section("Launcher");
         boolean home = isDefaultHome();
         addRow("Default launcher", home
-                        ? "Mini Launcher is the Home screen"
+                        ? "Mini Launcher is the Home screen. Press OK to stop other launchers in the background"
                         : "Opens the Default home app page. Pick Mini Launcher",
                 home ? "YES" : "NO", new Runnable() {
                     @Override
                     public void run() {
-                        openDefaultHome();
+                        if (isDefaultHome()) {
+                            stopOtherLaunchers();
+                        } else {
+                            openDefaultHome();
+                        }
                     }
                 });
         addRow("24-hour clock", "Clock on Home uses 24-hour time", prefs.clock24() ? "ON" : "OFF", new Runnable() {
@@ -102,21 +110,34 @@ public class SettingsActivity extends Activity {
                     }
                 });
         boolean overlay = overlayGranted();
-        boolean wifiSet = prefs.wifiSsid().length() > 0 && prefs.wifiPass().length() > 0;
+        boolean wifiSet = WifiCode.valid(prefs.wifiSsid(), prefs.wifiPass());
         addRow("Wi-Fi QR code", wifiSet
                         ? "Scan-to-join code in the top-right box, next to the stats"
-                        : "Needs a Wi-Fi name and password set from a computer. See the README",
+                        : "Enter the Wi-Fi name and password below first",
                 !wifiSet ? "SETUP" : prefs.wifiQrOn() ? "ON" : "OFF", new Runnable() {
                     @Override
                     public void run() {
-                        if (!wifiSet) {
+                        if (!WifiCode.valid(prefs.wifiSsid(), prefs.wifiPass())) {
                             Toast.makeText(SettingsActivity.this,
-                                    "Set the Wi-Fi name and password from a computer, see the README",
-                                    Toast.LENGTH_LONG).show();
+                                    "Enter the Wi-Fi name and password below first", Toast.LENGTH_SHORT).show();
                             return;
                         }
                         prefs.setWifiQrOn(!prefs.wifiQrOn());
                         rebuild();
+                    }
+                });
+        addRow("Wi-Fi network name", "Type it with the TV's keyboard. Up to 32 characters",
+                prefs.wifiSsid().length() > 0 ? prefs.wifiSsid() : "NOT SET", new Runnable() {
+                    @Override
+                    public void run() {
+                        askWifi("Wi-Fi network name", prefs.wifiSsid(), false);
+                    }
+                });
+        addRow("Wi-Fi password", "8 to 63 characters. Shown as dots on screen",
+                prefs.wifiPass().length() > 0 ? "SET" : "NOT SET", new Runnable() {
+                    @Override
+                    public void run() {
+                        askWifi("Wi-Fi password", prefs.wifiPass(), true);
                     }
                 });
         addRow("VPN over other apps", overlay
@@ -149,13 +170,6 @@ public class SettingsActivity extends Activity {
                                     Toast.LENGTH_SHORT).show();
                         }
                         rebuild();
-                    }
-                });
-        addRow("Stop other launchers", "Stops other launchers running in the background",
-                "", new Runnable() {
-                    @Override
-                    public void run() {
-                        stopOtherLaunchers();
                     }
                 });
         addRow("Clear pinned apps", "Remove every app from the middle of Home",
@@ -228,6 +242,40 @@ public class SettingsActivity extends Activity {
             }
         });
         if (firstRow != null) firstRow.requestFocus();
+    }
+
+    /** Asks for the Wi-Fi name or password. The TV's keyboard opens with the field. */
+    private void askWifi(final String title, String current, final boolean password) {
+        final EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setTextColor(Ui.TEXT);
+        input.setText(current);
+        input.setInputType(password
+                ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD
+                : InputType.TYPE_CLASS_TEXT);
+        new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setView(input)
+                .setPositiveButton("Save", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        saveWifi(password, input.getText().toString());
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void saveWifi(boolean password, String value) {
+        if (password) {
+            prefs.setWifiPass(value);
+        } else {
+            prefs.setWifiSsid(value);
+        }
+        if (!WifiCode.valid(prefs.wifiSsid(), prefs.wifiPass())) {
+            Toast.makeText(this, "Name: 1-32 characters. Password: 8-63 characters.", Toast.LENGTH_LONG).show();
+        }
+        rebuild();
     }
 
     private void section(String name) {
@@ -347,12 +395,30 @@ public class SettingsActivity extends Activity {
 
         if (value.length() > 0) {
             TextView v = new TextView(this);
-            v.setText(value);
-            v.setTextColor(value.equals("NO") ? Ui.RED : value.equals("OFF") ? Ui.DIM
-                    : value.equals("-") ? Ui.DIM : Ui.GREEN);
-            v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
-            row.addView(v, new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+            if (value.equals("ON") || value.equals("OFF")) {
+                // On/off rows show a button: green when on, grey when off.
+                boolean on = value.equals("ON");
+                v.setText(value);
+                v.setGravity(Gravity.CENTER);
+                v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+                v.setTypeface(null, android.graphics.Typeface.BOLD);
+                v.setTextColor(on ? 0xFF062B14 : 0xFFE5E7EB);
+                android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
+                pill.setCornerRadius(Ui.dp(this, 20));
+                pill.setColor(on ? Ui.GREEN : 0xFF4B5563);
+                v.setBackground(pill);
+                v.setMinWidth(Ui.dp(this, 96));
+                v.setPadding(Ui.dp(this, 18), Ui.dp(this, 8), Ui.dp(this, 18), Ui.dp(this, 8));
+                row.addView(v, new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+            } else {
+                v.setText(value);
+                v.setTextColor(value.equals("NO") || value.equals("NOT SET") || value.equals("SETUP") ? Ui.AMBER
+                        : value.equals("-") ? Ui.DIM : Ui.GREEN);
+                v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+                row.addView(v, new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+            }
         }
 
         Ui.setBg(row, Ui.ring(this, 16, Color.TRANSPARENT, false));

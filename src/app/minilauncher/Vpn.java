@@ -21,7 +21,11 @@ final class Vpn {
 
     private Vpn() {}
 
-    /** True while a WireGuard tunnel is up. Its tun interface shows even when no VPN network is listed. */
+    /**
+     * True while a VPN is up. Limitation: Android's public APIs do not say which app owns a VPN, so this
+     * cannot tell WireGuard apart from another VPN app. The tun interface and VPN transport are the best
+     * signals available without root. The README documents this.
+     */
     static boolean isUp(Context c) {
         if (tunnelInterfaceUp()) return true;
         try {

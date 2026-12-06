@@ -25,24 +25,14 @@ final class WifiQr extends View {
     /** Sets the network to show. Leaves the view empty unless both the name and password are set. */
     void setNetwork(String ssid, String pass) {
         qr = null;
-        if (ssid.length() > 0 && pass.length() >= 8) {
-            qr = QrCode.encodeText("WIFI:T:WPA;S:" + escape(ssid) + ";P:" + escape(pass) + ";;", QrCode.Ecc.HIGH);
+        if (WifiCode.valid(ssid, pass)) {
+            qr = QrCode.encodeText(WifiCode.payload(ssid, pass), QrCode.Ecc.HIGH);
         }
         invalidate();
     }
 
     boolean hasCode() {
         return qr != null;
-    }
-
-    /** Escapes the characters that have a meaning inside a WIFI: string. */
-    static String escape(String s) {
-        StringBuilder sb = new StringBuilder();
-        for (char ch : s.toCharArray()) {
-            if (ch == '\\' || ch == ';' || ch == ',' || ch == ':' || ch == '"') sb.append('\\');
-            sb.append(ch);
-        }
-        return sb.toString();
     }
 
     @Override

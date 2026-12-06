@@ -8,7 +8,6 @@ import android.util.Xml;
 import org.xmlpull.v1.XmlPullParser;
 
 import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -38,7 +37,7 @@ final class News {
     static void fetch(final Listener l) {
         for (int i = 0; i < URLS.length; i++) {
             final int source = i;
-            new Thread(new Runnable() {
+            Net.POOL.execute(new Runnable() {
                 @Override
                 public void run() {
                     final String[] titles = load(URLS[source]);
@@ -51,7 +50,7 @@ final class News {
                         }
                     });
                 }
-            }).start();
+            });
         }
     }
 
@@ -59,9 +58,7 @@ final class News {
     private static String[] load(String address) {
         HttpURLConnection con = null;
         try {
-            con = (HttpURLConnection) new URL(address).openConnection();
-            con.setConnectTimeout(10000);
-            con.setReadTimeout(15000);
+            con = Net.open(address);
             XmlPullParser p = Xml.newPullParser();
             p.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false);
             p.setInput(con.getInputStream(), null);

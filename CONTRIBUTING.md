@@ -22,3 +22,9 @@ want public, such as your IP address or place names.
 - Test on a real TV or stick if the change touches Home, the remote, or the VPN.
 - Do not commit the signing key, the APK, `install-log.txt`, screenshots, or anything that contains an
   address, account, or personal place.
+
+## Tests
+
+Run `./test.sh` before sending a change. It needs only a JDK. CI runs it too, together with the
+shell syntax checks and a build. Add a check to `tests/java/app/minilauncher/LauncherTest.java`
+when you change the pure helpers (`Weather`, `WifiCode`).

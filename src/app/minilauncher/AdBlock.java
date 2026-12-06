@@ -1,5 +1,6 @@
 package app.minilauncher;
 
+import android.content.ContentResolver;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.provider.Settings;
@@ -29,14 +30,39 @@ final class AdBlock {
                 && HOST.equals(Settings.Global.getString(c.getContentResolver(), "private_dns_specifier"));
     }
 
-    /** Turns blocking on or off. Off returns Private DNS to Android's default (opportunistic). */
+    /**
+     * Turns blocking on or off. The order matters: when turning on, the server name is set before the
+     * mode, and when turning off the mode goes back to default before the name is cleared, so the
+     * resolver never sees "hostname" mode with no server name. If a write fails, the old values are
+     * put back. Returns true only when the read-back matches what was asked for.
+     */
     static boolean set(Context c, boolean on) {
+        ContentResolver cr = c.getContentResolver();
+        String oldMode = Settings.Global.getString(cr, "private_dns_mode");
+        String oldSpec = Settings.Global.getString(cr, "private_dns_specifier");
         try {
-            Settings.Global.putString(c.getContentResolver(), "private_dns_specifier", on ? HOST : "");
-            Settings.Global.putString(c.getContentResolver(), "private_dns_mode", on ? "hostname" : "opportunistic");
-            return true;
+            if (on) {
+                Settings.Global.putString(cr, "private_dns_specifier", HOST);
+                Settings.Global.putString(cr, "private_dns_mode", "hostname");
+            } else {
+                Settings.Global.putString(cr, "private_dns_mode", "opportunistic");
+                Settings.Global.putString(cr, "private_dns_specifier", "");
+            }
         } catch (SecurityException e) {
+            return false; // permission missing: nothing was written
+        } catch (RuntimeException e) {
+            restore(cr, oldMode, oldSpec);
             return false;
+        }
+        return on == on(c);
+    }
+
+    private static void restore(ContentResolver cr, String mode, String spec) {
+        try {
+            Settings.Global.putString(cr, "private_dns_mode", mode == null ? "opportunistic" : mode);
+            Settings.Global.putString(cr, "private_dns_specifier", spec == null ? "" : spec);
+        } catch (RuntimeException ignored) {
+            // nothing more can be done from here
         }
     }
 }

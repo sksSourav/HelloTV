@@ -9,7 +9,6 @@ import android.util.Log;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
 
 /** Fetches a random photo for the faint Home background. Downloads off the UI thread, calls back on it. */
 final class Wallpaper {
@@ -25,7 +24,7 @@ final class Wallpaper {
     private Wallpaper() {}
 
     static void fetch(final Callback cb) {
-        new Thread(new Runnable() {
+        Net.POOL.execute(new Runnable() {
             @Override
             public void run() {
                 final Bitmap b = download();
@@ -36,16 +35,14 @@ final class Wallpaper {
                     }
                 });
             }
-        }).start();
+        });
     }
 
     private static Bitmap download() {
         HttpURLConnection con = null;
         InputStream in = null;
         try {
-            con = (HttpURLConnection) new URL(URL_BASE + System.currentTimeMillis()).openConnection();
-            con.setConnectTimeout(10000);
-            con.setReadTimeout(15000);
+            con = Net.open(URL_BASE + System.currentTimeMillis());
             in = con.getInputStream();
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inPreferredConfig = Bitmap.Config.RGB_565; // half the memory of ARGB_8888

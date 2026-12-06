@@ -46,9 +46,23 @@ The live rate, weather, and news come from the internet. If a download fails, th
 
     ./build.sh
 
-This creates `MiniLauncher.apk`. The first build also creates a local signing key,
-`.minilauncher.keystore`. That key is never committed. Keep it private, because anyone holding it
-can sign updates for your install.
+This creates `MiniLauncher.apk`. Build needs a JDK 11 or newer. It finds Homebrew's `openjdk@17`
+by itself, or uses `JAVA_HOME`.
+
+The first build also creates a local signing key, `.minilauncher.keystore`, and a random password for it,
+`.minilauncher.keystore.pass`. Both are git-ignored and never committed. Keep them private, because
+anyone holding the key can sign updates for your install. Keys made by older builds use the password
+`android`, which is still accepted so an installed copy can be updated.
+
+To use your own key, set `MINILAUNCHER_KEYSTORE`, `MINILAUNCHER_KEY_ALIAS`, and `MINILAUNCHER_KS_PASS`.
+
+## Tests
+
+    ./test.sh
+
+These run the plain-Java checks for the weather labels, the Wi-Fi QR text, and the QR encoder. They need
+only a JDK. The same checks, the syntax checks, and a build run in GitHub Actions on every push
+(see `.github/workflows/ci.yml`).
 
 ## Install
 
@@ -76,16 +90,18 @@ real tunnel state, and holding OK on it opens WireGuard.
 
 ## Wi-Fi QR code (optional)
 
-The QR code is off until you turn it on in Settings > **Wi-Fi QR code**. Android does not let apps read the
-Wi-Fi password, so you set the network once from a computer. Replace the
-network name and enter the password when asked. It is not written to the repository or to the log:
+The QR code is off until you turn it on in Settings > **Wi-Fi QR code**. It shows only after the name and
+password are set. Enter them on the TV in Settings > **Wi-Fi network name** and **Wi-Fi password** (the password
+is shown as dots), using the TV's own keyboard. The QR code is drawn at 64 dp, so it stays small beside the stats.
+
+The name can be up to 32 characters, and the password must be 8 to 63 characters. The password is
+stored only on the TV, in the launcher's private settings. Until both are set, the toggle will not turn on.
+
+You can also set both from a computer with the setup command. It is not written to the repository or to the log:
 
     read -s -p "Wi-Fi password: " WIFI_PASS; echo
     adb -s 192.168.1.50:5555 shell am start -n app.minilauncher/.SetupActivity --es wifi_ssid "YOUR_NETWORK" --es wifi_pass "$WIFI_PASS"
     unset WIFI_PASS
-
-The name can be up to 32 characters, and the password must be 8 to 63 characters. The password is
-stored only on the TV, in the launcher's private settings. Until both are set, the Settings row says SETUP.
 
 ## Ads and trackers blocker
 
@@ -109,14 +125,17 @@ Open the gear icon on Home. The Settings screen has:
 
 - **Launcher:** make Mini Launcher the Home app, 24-hour clock, background photo, Wi-Fi QR code (needs
   the Wi-Fi setup first), VPN box over other apps (shows SETUP until the display permission is allowed),
-  ads and trackers blocker, stop other
-  launchers' background processes, and clear pinned apps.
+  ads and trackers blocker, and clear pinned apps. When Mini Launcher is the default Home app, the
+  Default launcher row also stops other launchers' background processes.
 - **VPN:** the tunnel name, and a shortcut to WireGuard.
 - **Permissions:** whether the launcher can control WireGuard.
 - **System settings:** shortcuts to Android's own settings pages.
 
 ## Known limitations
 
+- **VPN detection:** Android's public APIs do not say which app owns a VPN. The VPN box shows the
+  state of "a VPN" (a tun interface or a VPN network), not specifically WireGuard. If another VPN
+  app is on, the box shows green too.
 - The stock Google TV launcher may stay the Home app even after you pick Mini Launcher.
   Check **Settings > Apps > Default apps > Home app** on the TV. Disabling the stock launcher
   (`pm disable-user --user 0 com.google.android.tvlauncher`) makes Mini Launcher the Home app,
@@ -146,7 +165,7 @@ It has no accounts, no analytics, and no telemetry. It stores its settings on th
 - **Display over other apps:** the VPN box over other apps. Granted over adb by `install.sh`.
 - **Control WireGuard:** declared by WireGuard. `install.sh` grants it over adb.
 - **Write secure settings:** only for the ads and trackers blocker. Optional; see above.
-- **Kill background processes:** the "Stop other launchers" setting only.
+- **Kill background processes:** the Default launcher row only, and only while Mini Launcher is the Home app.
 
 ## Third-party code
 

@@ -11,7 +11,7 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- Settings > Ads and trackers blocker: sets Private DNS. Granted once with adb (see README). -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
-    <!-- Settings > Stop other launchers (background processes only) -->
+    <!-- Settings > Default launcher (YES): stops other launchers' background processes -->
     <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <!-- Declared by the WireGuard app; granted over adb by install_launcher.sh -->
     <uses-permission android:name="com.wireguard.android.permission.CONTROL_TUNNELS" />

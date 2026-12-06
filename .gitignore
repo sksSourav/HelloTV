@@ -5,6 +5,7 @@ build/
 
 # Signing key: keep private, never commit
 *.keystore
+*.keystore.pass
 
 # Device-specific output written by install.sh (contains the TV's address)
 install-log.txt

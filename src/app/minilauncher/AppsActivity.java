@@ -114,20 +114,21 @@ public class AppsActivity extends Activity {
         grid.requestFocus();
 
         final Context app = getApplicationContext();
-        new Thread(new Runnable() {
+        Net.POOL.execute(new Runnable() {
             @Override
             public void run() {
                 final List<Entry> found = load(app);
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
+                        if (isFinishing()) return; // closed while the list was loading
                         items.clear();
                         items.addAll(found);
                         adapter.notifyDataSetChanged();
                     }
                 });
             }
-        }).start();
+        });
     }
 
     @Override
