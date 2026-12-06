@@ -54,7 +54,11 @@ final class AdBlock {
             restore(cr, oldMode, oldSpec);
             return false;
         }
-        return on == on(c);
+        if (on == on(c)) return true;
+        // The writes went through but the read-back does not match (the setting was overridden or
+        // the write was ignored). Put the old values back so the TV is not left half-changed.
+        restore(cr, oldMode, oldSpec);
+        return false;
     }
 
     private static void restore(ContentResolver cr, String mode, String spec) {

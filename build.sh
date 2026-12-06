@@ -13,10 +13,11 @@ if [ -z "${JAVA_HOME:-}" ] || [ ! -x "$JAVA_HOME/bin/javac" ]; then
   done
 fi
 if [ -n "$JAVA_HOME" ]; then export JAVA_HOME; export PATH="$JAVA_HOME/bin:$PATH"; fi
-javac -version 2>&1 | grep -q '^javac' || {
+case "$(javac -version 2>&1)" in javac*) ;; *)
   echo "ERROR: no working JDK found. Install one (brew install openjdk@17) or set JAVA_HOME to a JDK 11+." >&2
   exit 1
-}
+  ;;
+esac
 
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
 for cand in "$SDK" "$HOME/Library/Android/sdk" "$HOME/Android/Sdk" "/opt/homebrew/share/android-commandlinetools" "/usr/local/share/android-commandlinetools" "$(pwd)/sdk"; do
@@ -50,11 +51,13 @@ rm -rf build && mkdir -p build/classes build/dex build/gen
   --version-code 1 --version-name 1.0 \
   --java build/gen build/res.zip
 
-javac $JFLAGS -Xlint:-options -cp "$JAR" -d build/classes \
-  $(find src build/gen -name '*.java')
+JAVA_SRC=()
+while IFS= read -r f; do JAVA_SRC+=("$f"); done < <(find src build/gen -name '*.java')
+javac $JFLAGS -Xlint:-options -cp "$JAR" -d build/classes "${JAVA_SRC[@]}"
 
-"$BT/d8" --release --min-api 21 --lib "$JAR" --output build/dex \
-  $(find build/classes -name '*.class')
+CLASS_FILES=()
+while IFS= read -r f; do CLASS_FILES+=("$f"); done < <(find build/classes -name '*.class')
+"$BT/d8" --release --min-api 21 --lib "$JAR" --output build/dex "${CLASS_FILES[@]}"
 
 ( cd build/dex && zip -q ../app.unsigned.apk classes.dex )
 "$BT/zipalign" -f -p 4 build/app.unsigned.apk build/app.aligned.apk

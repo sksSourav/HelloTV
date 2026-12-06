@@ -10,7 +10,7 @@ if [ -z "${JAVA_HOME:-}" ] || [ ! -x "$JAVA_HOME/bin/javac" ]; then
   done
 fi
 if [ -n "$JAVA_HOME" ]; then export PATH="$JAVA_HOME/bin:$PATH"; fi
-javac -version 2>&1 | grep -q '^javac' || { echo "ERROR: no JDK found; set JAVA_HOME" >&2; exit 1; }
+case "$(javac -version 2>&1)" in javac*) ;; *) echo "ERROR: no JDK found; set JAVA_HOME" >&2; exit 1 ;; esac
 
 OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT

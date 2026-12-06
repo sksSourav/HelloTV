@@ -35,17 +35,28 @@ final class Net {
         return con;
     }
 
-    /** The whole body as UTF-8 text. */
+    /** Largest text body accepted (feeds and weather are a few KB). Bigger responses are refused. */
+    static final int MAX_TEXT_BYTES = 512 * 1024;
+
+    /** The whole body as UTF-8 text, at most MAX_TEXT_BYTES. Throws IOException if it is larger. */
     static String readText(String address) throws IOException {
         HttpURLConnection con = open(address);
         try {
+            long declared = con.getContentLengthLong();
+            if (declared > MAX_TEXT_BYTES) throw new IOException("Response too large: " + address);
             InputStream in = con.getInputStream();
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[8192];
-            int n;
-            while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
-            in.close();
-            return new String(out.toByteArray(), "UTF-8");
+            try {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) != -1) {
+                    out.write(buf, 0, n);
+                    if (out.size() > MAX_TEXT_BYTES) throw new IOException("Response too large: " + address);
+                }
+                return new String(out.toByteArray(), "UTF-8");
+            } finally {
+                in.close();
+            }
         } finally {
             con.disconnect();
         }
