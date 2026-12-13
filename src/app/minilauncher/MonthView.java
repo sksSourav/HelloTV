@@ -35,6 +35,12 @@ final class MonthView extends View {
         border.setStyle(Paint.Style.STROKE);
     }
 
+    @Override
+    protected void onFocusChanged(boolean gainFocus, int direction, android.graphics.Rect previous) {
+        super.onFocusChanged(gainFocus, direction, previous);
+        invalidate();
+    }
+
     /** Shows the month {@code monthOffset} months from now. {@code highlight} marks the centre card. */
     void setMonth(int monthOffset, boolean highlight) {
         offset = monthOffset;
@@ -46,9 +52,11 @@ final class MonthView extends View {
     protected void onDraw(Canvas cv) {
         float w = getWidth();
         float h = getHeight();
-        float stroke = (centre ? 2 : 1) * density;
+        // the blue selection outline shows when the remote's focus is on this card
+        boolean selected = centre && isSelected(); // only the middle card is ever selected
+        float stroke = (selected ? 3 : centre ? 2 : 1) * density;
         border.setStrokeWidth(stroke);
-        border.setColor(centre ? Ui.TEXT : BORDER_DIM);
+        border.setColor(selected ? Ui.ACCENT : centre ? Ui.TEXT : BORDER_DIM);
         float radius = 28 * density;
         box.set(stroke / 2, stroke / 2, w - stroke / 2, h - stroke / 2);
         cv.drawRoundRect(box, radius, radius, border);

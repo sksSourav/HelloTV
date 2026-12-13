@@ -14,15 +14,16 @@ import android.view.WindowManager;
 import android.widget.TextView;
 
 /**
- * The VPN icon drawn over every other app, in the same place as the icon on Home (top left).
- * Green while the tunnel is up, red when it is off. Display only: it cannot take focus or touches,
+ * The VPN button drawn over every other app, in the same place and with the same look as the VPN button
+ * on Home (top left). Green while the tunnel is up, red when it is off. While it is up it blinks. Display only: it cannot take focus or touches,
  * so it never steals the remote from a movie. Needs "Display over other apps" (SYSTEM_ALERT_WINDOW).
  */
 final class VpnOverlay {
     private static final long POLL_MS = 2000;
-    /** Smaller than the button on Home, so it stays out of the way of the picture. */
-    private static final int BOX_DP = 22;
-    private static final int TEXT_SP = 7;
+    /** Same size as the button on Home (TOP_HEIGHT_DP in MainActivity). */
+    private static final int BOX_DP = 30;
+    private static final int TEXT_SP = 9;
+    private static final long BLINK_MS = 600;
     private static VpnOverlay instance;
 
     private final Context app;
@@ -30,6 +31,17 @@ final class VpnOverlay {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final TextView box;
     private boolean shown;
+    private boolean blinking;
+    private boolean blinkDim;
+
+    private final Runnable blink = new Runnable() {
+        @Override
+        public void run() {
+            blinkDim = !blinkDim;
+            box.setAlpha(blinkDim ? 0.2f : 1f);
+            handler.postDelayed(this, BLINK_MS);
+        }
+    };
 
     private final Runnable poll = new Runnable() {
         @Override
@@ -48,11 +60,7 @@ final class VpnOverlay {
         box.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         box.setGravity(Gravity.CENTER);
         box.setSingleLine(true);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(6));
-        bg.setColor(0xB3000000);
-        bg.setStroke(dp(1), 0x55FFFFFF);
-        box.setBackground(bg);
+        box.setBackground(Ui.key(app, false));
     }
 
     /** Shows the icon while the launcher is in the background, hides it while the launcher is in front. */
@@ -83,6 +91,7 @@ final class VpnOverlay {
             handler.post(poll);
         } else if (!on && shown) {
             handler.removeCallbacks(poll);
+            setBlink(false);
             wm.removeView(box);
             shown = false;
         }
@@ -93,7 +102,22 @@ final class VpnOverlay {
     }
 
     private void refresh() {
-        box.setTextColor(Vpn.isUp(app) ? Ui.GREEN : Ui.RED);
+        boolean up = Vpn.isUp(app);
+        box.setTextColor(up ? Ui.GREEN : Ui.RED);
+        setBlink(up);
+    }
+
+    /** Blinks while the tunnel is up; steady otherwise. */
+    private void setBlink(boolean on) {
+        if (on && !blinking) {
+            blinking = true;
+            blinkDim = false;
+            handler.post(blink);
+        } else if (!on && blinking) {
+            blinking = false;
+            handler.removeCallbacks(blink);
+            box.setAlpha(1f);
+        }
     }
 
     private int dp(float v) {

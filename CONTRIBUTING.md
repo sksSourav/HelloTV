@@ -25,6 +25,5 @@ want public, such as your IP address or place names.
 
 ## Tests
 
-Run `./test.sh` before sending a change. It needs only a JDK. CI runs it too, together with the
-shell syntax checks and a build. Add a check to `tests/java/app/minilauncher/LauncherTest.java`
-when you change the pure helpers (`Weather`, `WifiCode`).
+Run `./test.sh` before sending a change. It needs only a JDK. Add a check to
+`tests/java/app/minilauncher/LauncherTest.java` when you change the pure helpers (`Weather`, `Places`).

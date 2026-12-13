@@ -76,14 +76,20 @@ public class SettingsActivity extends Activity {
 
     /** Redraws every row from the current state, so a change shows at once. */
     private void rebuild() {
+        // rows are made again, so remember which one had focus and give it back afterwards
+        String keep = null;
+        for (int i = 0; i < list.getChildCount(); i++) {
+            View c = list.getChildAt(i);
+            if (c.hasFocus() && c.getTag() != null) keep = (String) c.getTag();
+        }
         list.removeAllViews();
         firstRow = null;
 
         section("Launcher");
         boolean home = isDefaultHome();
         addRow("Default launcher", home
-                        ? "Mini Launcher is the Home screen. Press OK to stop other launchers in the background"
-                        : "Opens the Default home app page. Pick Mini Launcher",
+                        ? "Hello TV is the Home screen. Press OK to stop other launchers in the background"
+                        : "Opens the Default home app page. Pick Hello TV",
                 home ? "YES" : "NO", new Runnable() {
                     @Override
                     public void run() {
@@ -110,36 +116,6 @@ public class SettingsActivity extends Activity {
                     }
                 });
         boolean overlay = overlayGranted();
-        boolean wifiSet = WifiCode.valid(prefs.wifiSsid(), prefs.wifiPass());
-        addRow("Wi-Fi QR code", wifiSet
-                        ? "Scan-to-join code in the top-right box, next to the stats"
-                        : "Enter the Wi-Fi name and password below first",
-                !wifiSet ? "SETUP" : prefs.wifiQrOn() ? "ON" : "OFF", new Runnable() {
-                    @Override
-                    public void run() {
-                        if (!WifiCode.valid(prefs.wifiSsid(), prefs.wifiPass())) {
-                            Toast.makeText(SettingsActivity.this,
-                                    "Enter the Wi-Fi name and password below first", Toast.LENGTH_SHORT).show();
-                            return;
-                        }
-                        prefs.setWifiQrOn(!prefs.wifiQrOn());
-                        rebuild();
-                    }
-                });
-        addRow("Wi-Fi network name", "Type it with the TV's keyboard. Up to 32 characters",
-                prefs.wifiSsid().length() > 0 ? prefs.wifiSsid() : "NOT SET", new Runnable() {
-                    @Override
-                    public void run() {
-                        askWifi("Wi-Fi network name", prefs.wifiSsid(), false);
-                    }
-                });
-        addRow("Wi-Fi password", "8 to 63 characters. Shown as dots on screen",
-                prefs.wifiPass().length() > 0 ? "SET" : "NOT SET", new Runnable() {
-                    @Override
-                    public void run() {
-                        askWifi("Wi-Fi password", prefs.wifiPass(), true);
-                    }
-                });
         addRow("VPN over other apps", overlay
                         ? "Small VPN status shown over movies and other apps"
                         : "Needs permission to display over other apps. Press OK to allow it",
@@ -154,24 +130,6 @@ public class SettingsActivity extends Activity {
                         rebuild();
                     }
                 });
-        addRow("Ads and trackers blocker", AdBlock.granted(this)
-                        ? "Blocks ad and tracker domains for the whole TV, using AdGuard DNS"
-                        : "Needs a one-time setup from a computer. Press OK to see the command",
-                !AdBlock.granted(this) ? "SETUP" : AdBlock.on(this) ? "ON" : "OFF", new Runnable() {
-                    @Override
-                    public void run() {
-                        if (!AdBlock.granted(SettingsActivity.this)) {
-                            Toast.makeText(SettingsActivity.this,
-                                    "Run once on a computer: " + AdBlock.GRANT_COMMAND, Toast.LENGTH_LONG).show();
-                            return;
-                        }
-                        if (!AdBlock.set(SettingsActivity.this, !AdBlock.on(SettingsActivity.this))) {
-                            Toast.makeText(SettingsActivity.this, "Could not change Private DNS",
-                                    Toast.LENGTH_SHORT).show();
-                        }
-                        rebuild();
-                    }
-                });
         addRow("Clear pinned apps", "Remove every app from the middle of Home",
                 "", new Runnable() {
                     @Override
@@ -181,6 +139,59 @@ public class SettingsActivity extends Activity {
                         rebuild();
                     }
                 });
+
+        section("Clocks");
+        for (int slot = 0; slot < 2; slot++) {
+            final int clockSlot = slot;
+            addRow(slot == 0 ? "Left clock" : "Right clock",
+                    "OK picks a place from the list, or types a country or city. Shows the time there beside the calendar",
+                    prefs.clockLabel(slot), new Runnable() {
+                        @Override
+                        public void run() {
+                            pickPlace(true, clockSlot);
+                        }
+                    });
+        }
+
+        section("Weather");
+        final String[] tileNames = {"Weather, top left", "Weather, bottom left",
+                "Weather, top right", "Weather, bottom right"};
+        for (int slot = 0; slot < Places.WEATHER_SLOTS; slot++) {
+            final int tile = slot;
+            addRow(tileNames[slot], "OK picks a city from the list, or types a country or city. Temperature and sky from Open-Meteo",
+                    prefs.weatherLabel(slot), new Runnable() {
+                        @Override
+                        public void run() {
+                            pickPlace(false, tile);
+                        }
+                    });
+        }
+
+        section("News bar");
+        for (int src = 0; src < News.NAMES.length; src++) {
+            final int source = src;
+            addRow("News: " + News.NAMES[src], "Headlines from this source in the news bar",
+                    prefs.newsOn(src) ? "ON" : "OFF", new Runnable() {
+                        @Override
+                        public void run() {
+                            prefs.setNewsOn(source, !prefs.newsOn(source));
+                            rebuild();
+                        }
+                    });
+        }
+
+        section("Markets bar");
+        for (int item = 0; item < Markets.LABEL.length; item++) {
+            final int market = item;
+            addRow(Markets.LABEL[item], "Price and change since the last close, under the news",
+                    prefs.marketOn(item) ? "ON" : "OFF", new Runnable() {
+                        @Override
+                        public void run() {
+                            prefs.setMarketOn(market, !prefs.marketOn(market));
+                            rebuild();
+                        }
+                    });
+        }
 
         section("VPN");
         String tunnel = prefs.tunnel();
@@ -241,41 +252,86 @@ public class SettingsActivity extends Activity {
                 openSystem(Settings.ACTION_DEVICE_INFO_SETTINGS);
             }
         });
-        if (firstRow != null) firstRow.requestFocus();
+        View focus = firstRow;
+        for (int i = 0; keep != null && i < list.getChildCount(); i++) {
+            View c = list.getChildAt(i);
+            if (keep.equals(c.getTag())) focus = c;
+        }
+        if (focus != null) focus.requestFocus();
     }
 
-    /** Asks for the Wi-Fi name or password. The TV's keyboard opens with the field. */
-    private void askWifi(final String title, String current, final boolean password) {
-        final EditText input = new EditText(this);
-        input.setSingleLine(true);
-        input.setTextColor(Ui.TEXT);
-        input.setText(current);
-        input.setInputType(password
-                ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD
-                : InputType.TYPE_CLASS_TEXT);
+    /** The preset list for a clock or weather row, with a last item to type a place instead. */
+    private void pickPlace(final boolean clock, final int slot) {
+        final String[] presets = clock ? Places.CLOCK_LABEL : Places.WEATHER_LABEL;
+        String[] items = new String[presets.length + 1];
+        System.arraycopy(presets, 0, items, 0, presets.length);
+        items[presets.length] = "Type a country or city";
         new AlertDialog.Builder(this)
-                .setTitle(title)
-                .setView(input)
-                .setPositiveButton("Save", new DialogInterface.OnClickListener() {
+                .setTitle(clock ? "Clock place" : "Weather place")
+                .setItems(items, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
-                        saveWifi(password, input.getText().toString());
+                        if (which == presets.length) {
+                            askPlace(clock, slot);
+                            return;
+                        }
+                        if (clock) {
+                            prefs.setClockPlace(slot, which);
+                        } else {
+                            prefs.setWeatherPlace(slot, which);
+                        }
+                        rebuild();
                     }
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
     }
 
-    private void saveWifi(boolean password, String value) {
-        if (password) {
-            prefs.setWifiPass(value);
-        } else {
-            prefs.setWifiSsid(value);
-        }
-        if (!WifiCode.valid(prefs.wifiSsid(), prefs.wifiPass())) {
-            Toast.makeText(this, "Name: 1-32 characters. Password: 8-63 characters.", Toast.LENGTH_LONG).show();
-        }
-        rebuild();
+    /** Types a country or city. Open-Meteo finds it; the clock uses its time zone. */
+    private void askPlace(final boolean clock, int slot) {
+        final EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setTextColor(Ui.TEXT);
+        input.setInputType(InputType.TYPE_CLASS_TEXT);
+        input.setHint("for example Germany or Mumbai");
+        final int target = slot;
+        new AlertDialog.Builder(this)
+                .setTitle(clock ? "Type a country or city for the clock" : "Type a country or city for the weather")
+                .setView(input)
+                .setPositiveButton("Find", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        final String query = input.getText().toString().trim();
+                        if (query.length() == 0) return;
+                        Geo.find(query, new Geo.Callback() {
+                            @Override
+                            public void onFound(String name, double lat, double lon, String zone) {
+                                if (isFinishing()) return;
+                                if (clock) {
+                                    if (zone.length() == 0) {
+                                        Toast.makeText(SettingsActivity.this,
+                                                "No time zone for " + query + ". Try a country name", Toast.LENGTH_LONG).show();
+                                        return;
+                                    }
+                                    prefs.setClockTyped(target, name.toUpperCase(java.util.Locale.ROOT), zone);
+                                } else {
+                                    prefs.setWeatherTyped(target, name.toUpperCase(java.util.Locale.ROOT), lat, lon);
+                                }
+                                Toast.makeText(SettingsActivity.this, "Set to " + name, Toast.LENGTH_SHORT).show();
+                                rebuild();
+                            }
+
+                            @Override
+                            public void onNotFound() {
+                                if (isFinishing()) return;
+                                Toast.makeText(SettingsActivity.this,
+                                        "Not found: " + query + ". Try another name", Toast.LENGTH_LONG).show();
+                            }
+                        });
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void section(String name) {
@@ -318,7 +374,7 @@ public class SettingsActivity extends Activity {
         try {
             startActivity(new Intent(Settings.ACTION_HOME_SETTINGS));
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "Open Settings > Apps > Default apps > Home app and pick Mini Launcher",
+            Toast.makeText(this, "Open Settings > Apps > Default apps > Home app and pick Hello TV",
                     Toast.LENGTH_LONG).show();
         }
     }
@@ -378,6 +434,7 @@ public class SettingsActivity extends Activity {
         row.setPadding(Ui.dp(this, 22), Ui.dp(this, 10), Ui.dp(this, 22), Ui.dp(this, 10));
         row.setFocusable(true);
         row.setClickable(action != null);
+        row.setTag(name); // lets rebuild() find this row again and keep its focus
 
         LinearLayout text = new LinearLayout(this);
         text.setOrientation(LinearLayout.VERTICAL);

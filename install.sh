@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Mini Launcher: build (if needed), install on the TV stick over adb, set it as Home.
-#   ./install.sh --ip ADDRESS [--tunnel NAME] [--clock 24|12] [--ad-blocker] [--yes]
+# Hello TV: build (if needed), install on the TV stick over adb, set it as Home.
+#   ./install.sh --ip ADDRESS [--tunnel NAME] [--clock 24|12] [--yes]
 #   ./install.sh --ip ADDRESS --check      read-only: show what is installed / reachable, change nothing
 #   ./install.sh --ip ADDRESS --uninstall  remove the launcher; the stock launcher takes over again
 set -uo pipefail
 cd "$(dirname "$0")" || exit 1
 
-IP=""; PORT=5555; TUNNEL=""; CLOCK=""; MODE=install; YES=0; ADBLOCK=0
+IP=""; PORT=5555; TUNNEL=""; CLOCK=""; MODE=install; YES=0
 PKG="app.minilauncher"; ACT="$PKG/.MainActivity"; WG="com.wireguard.android"
 LOG="install-log.txt"
 
@@ -17,7 +17,6 @@ while [ $# -gt 0 ]; do
     --clock) CLOCK="$2"; shift 2;;
     --check) MODE=check; shift;;
     --uninstall) MODE=uninstall; shift;;
-    --ad-blocker) ADBLOCK=1; shift;;
     --yes) YES=1; shift;;
     -h|--help) sed -n 2,6p "$0" | sed 's/^# \{0,1\}//'; exit 0;;
     *) echo "unknown option: $1" >&2; exit 2;;
@@ -154,7 +153,7 @@ if [ "$MODE" = uninstall ]; then
   CUR="$(rsh cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1)"
   say "default HOME now: $CUR"
   case "$CUR" in
-    *"$PKG"*) fail_step "Home is still Mini Launcher" ;;
+    *"$PKG"*) fail_step "Home is still Hello TV" ;;
   esac
   finish "Uninstall done."
 fi
@@ -202,15 +201,6 @@ if adb_step "allow display over other apps (VPN pill)" shell appops set "$PKG" S
   case "$APPOPS" in *allow*) ;; *) fail_step "display-over-apps permission not confirmed" ;; esac
 fi
 
-# Opt-in only: lets the launcher switch Private DNS for the ad and tracker blocker. This is a security-level grant.
-if [ "$ADBLOCK" = 1 ]; then
-  say "Granting WRITE_SECURE_SETTINGS for the ad and tracker blocker"
-  if adb_step "grant WRITE_SECURE_SETTINGS" shell pm grant "$PKG" android.permission.WRITE_SECURE_SETTINGS; then
-    DUMP="$(rsh dumpsys package "$PKG")"   # read into a variable: piping a large dump into grep -q can break under pipefail
-    case "$DUMP" in *"android.permission.WRITE_SECURE_SETTINGS: granted=true"*) ;; *) fail_step "WRITE_SECURE_SETTINGS not confirmed" ;; esac
-  fi
-fi
-
 if installed_here "$WG"; then
   if adb_step "grant WireGuard tunnel control" shell pm grant "$PKG" "$WG.permission.CONTROL_TUNNELS"; then
     DUMP="$(rsh dumpsys package "$PKG")"
@@ -236,8 +226,8 @@ sleep 1
 CUR="$(rsh cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tr -d '\r' | tail -1)"
 say "default HOME: $CUR"
 case "$CUR" in
-  "$ACT") say "OK: Mini Launcher is the default Home." ;;
-  *) fail_step "could not set Mini Launcher as the default Home silently. Press Home on the remote and choose Mini Launcher, 'Always'." ;;
+  "$ACT") say "OK: Hello TV is the default Home." ;;
+  *) fail_step "could not set Hello TV as the default Home silently. Press Home on the remote and choose Hello TV, 'Always'." ;;
 esac
 
 say "== stop other launchers =="

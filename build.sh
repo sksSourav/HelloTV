@@ -42,13 +42,18 @@ JV="$(javac -version 2>&1 | grep -E '^javac' | head -1 | sed -E 's/[^0-9]*([0-9]
 JMAJOR="${JV%%.*}"; [ "$JMAJOR" = "1" ] && JMAJOR="${JV#1.}" && JMAJOR="${JMAJOR%%.*}"
 if [ "${JMAJOR:-0}" -ge 9 ]; then JFLAGS="--release 8"; else JFLAGS="-source 8 -target 8"; fi
 
+# Store release settings. Bump VERSION_CODE by 1 for every upload to Google Play (it must always go up).
+TARGET_SDK=36      # Google Play requires a recent target API level for new uploads
+VERSION_CODE=2
+VERSION_NAME=1.1
+
 rm -rf build && mkdir -p build/classes build/dex build/gen
 
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link -o build/app.unsigned.apk -I "$JAR" \
   --manifest AndroidManifest.xml \
-  --min-sdk-version 21 --target-sdk-version 28 \
-  --version-code 1 --version-name 1.0 \
+  --min-sdk-version 21 --target-sdk-version "$TARGET_SDK" \
+  --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" \
   --java build/gen build/res.zip
 
 JAVA_SRC=()

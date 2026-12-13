@@ -22,20 +22,27 @@ final class News {
         void onSource(int source, String[] headlines, boolean ok);
     }
 
-    static final String[] NAMES = {"WORLD", "INDIA", "NETHERLANDS"};
+    static final String[] NAMES = {"WORLD", "TOP STORIES", "INDIA", "NETHERLANDS", "BUSINESS", "TECH", "SPORT"};
     private static final String[] URLS = {
             "https://feeds.bbci.co.uk/news/world/rss.xml",
+            "https://feeds.bbci.co.uk/news/rss.xml",
             "https://timesofindia.indiatimes.com/rssfeedstopstories.cms",
             "https://www.dutchnews.nl/feed/",
+            "https://feeds.bbci.co.uk/news/business/rss.xml",
+            "https://feeds.bbci.co.uk/news/technology/rss.xml",
+            "https://feeds.bbci.co.uk/sport/rss.xml",
     };
+    /** Sources shown when the user has not chosen otherwise. Same order as NAMES. */
+    static final boolean[] DEFAULT_ON = {true, false, true, true, false, false, false};
     private static final int MAX = 10;
     private static final Handler UI = new Handler(Looper.getMainLooper());
 
     private News() {}
 
-    /** Starts one download per source; each result is reported as soon as it arrives. */
-    static void fetch(final Listener l) {
+    /** Starts one download per wanted source; each result is reported as soon as it arrives. */
+    static void fetch(final Listener l, boolean[] wanted) {
         for (int i = 0; i < URLS.length; i++) {
+            if (!wanted[i]) continue;
             final int source = i;
             Net.POOL.execute(new Runnable() {
                 @Override

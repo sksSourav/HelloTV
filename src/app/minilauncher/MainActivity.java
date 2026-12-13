@@ -21,6 +21,8 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextClock;
+import android.text.SpannableStringBuilder;
+import android.text.style.ForegroundColorSpan;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -47,8 +49,11 @@ public class MainActivity extends Activity {
     private static final long NEWS_MS = 30 * 60 * 1000;
     /** When a side-box or news download failed, try again after this long. */
     private static final long FEED_RETRY_MS = 20 * 1000;
-    /** Side length of the Wi-Fi QR code in the top-right box. */
-    private static final int QR_DP = 64;
+
+    /** Space between the clocks, and between the clocks and the weather tiles beside them. */
+    private static final int CLOCK_GAP_DP = 8;
+    /** Width of the weather tiles beside the clocks. */
+    private static final int TOP_WEATHER_DP = 132;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     /** Set in onDestroy. Downloads that finish after this must not touch the views. */
@@ -60,9 +65,16 @@ public class MainActivity extends Activity {
     private LinearLayout vpnBtn;
     private TextView vpnIcon;
     private TextView ramView, netView, ipView, pinHint;
-    private TextView rateView;
-    private final TextView[] weatherViews = new TextView[Feeds.CITY_NAMES.length];
-    private WifiQr wifiQr;
+    private final TextView[] weatherViews = new TextView[Places.WEATHER_SLOTS];
+    private final TextView[] weatherNames = new TextView[Places.WEATHER_SLOTS];
+    private final Markets.Quote[] quotes = new Markets.Quote[Markets.LABEL.length];
+    private TextView marketView;
+    private Ticker newsTicker, marketTicker;
+    private long lastMarkets;
+    private long marketsWait = FEEDS_MS;
+    private int marketsPending;
+    private boolean marketsFailed;
+    private String placesKey = "";
     private long lastFeeds;
     private long feedsWait = FEEDS_MS;
     private int feedsPending; // downloads still running for the side boxes
@@ -75,7 +87,9 @@ public class MainActivity extends Activity {
     private final String[][] news = new String[News.NAMES.length][];
     private LinearLayout appsBtn, gearBtn, pinRow;
     private MonthView monthL, monthC, monthR;
-    private TextClock inTime, inDate, nlTime, nlDate;
+    private final TextClock[] clockTimes = new TextClock[2];
+    private final TextClock[] clockDates = new TextClock[2];
+    private final TextView[] clockNames = new TextView[2];
 
     private int vpnColor = Ui.RED;
     private long lastAttempt;
@@ -105,8 +119,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        wifiQr.setNetwork(prefs.wifiSsid(), prefs.wifiPass());
-        wifiQr.setVisibility(prefs.wifiQrOn() && wifiQr.hasCode() ? View.VISIBLE : View.GONE);
         VpnOverlay.show(this, false);
         // Remember where the VPN icon is drawn, so the icon over other apps appears in the same place.
         vpnBtn.post(new Runnable() {
@@ -118,6 +130,18 @@ public class MainActivity extends Activity {
             }
         });
         applyClockFormat();
+        applyPlaces();
+        newsTicker.start();
+        marketTicker.start();
+        // a choice may have changed in Settings: fetch the new places and news now, not in 15 minutes
+        String key = placesKey();
+        if (!key.equals(placesKey)) {
+            placesKey = key;
+            lastFeeds = 0;
+            lastNews = 0;
+            lastMarkets = 0;
+            java.util.Arrays.fill(quotes, null);
+        }
         refreshPins();
         showMonths();
         if (prefs.wallpaperOn()) {
@@ -141,6 +165,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         handler.removeCallbacks(tick);
+        newsTicker.stop();
+        marketTicker.stop();
         VpnOverlay.show(this, true);
         // Note whether YouTube was playing as the launcher leaves the front.
         super.onPause();
@@ -166,8 +192,15 @@ public class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(48), dp(20), dp(48), dp(16));
-        frame.addView(root, new FrameLayout.LayoutParams(
+        // the layout is drawn at its design size, then scaled to fit this screen (any TV stick or panel)
+        FitLayout fit = new FitLayout(this);
+        fit.addView(root, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        frame.addView(fit, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
+        // the value views must exist before the top bar and the middle row use them
+        for (int i = 0; i < weatherViews.length; i++) weatherViews[i] = new TextView(this);
 
         root.addView(topBar(), new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -178,6 +211,7 @@ public class MainActivity extends Activity {
         nlp.topMargin = dp(4);
         nlp.bottomMargin = dp(4);
         root.addView(newsRow(), nlp);
+        root.addView(marketsRow(), nlp);
 
         // middle: pinned apps take the space that is left
         LinearLayout pinBox = new LinearLayout(this);
@@ -192,21 +226,10 @@ public class MainActivity extends Activity {
         pinHint.setTextColor(Ui.DIM);
         pinHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         pinBox.addView(pinHint, wrap());
-        rateView = new TextView(this);
-        for (int i = 0; i < weatherViews.length; i++) weatherViews[i] = new TextView(this);
-        LinearLayout leftCol = sideColumn(
-                infoBox("LIVE RATE", rateView),
-                infoBox("AMSTELVEEN", weatherViews[0]),
-                infoBox("UTRECHT", weatherViews[1]));
-        LinearLayout rightCol = sideColumn(
-                infoBox("BALANGIR, ODISHA", weatherViews[2]),
-                infoBox("CHANDIGARH", weatherViews[3]));
         LinearLayout middle = new LinearLayout(this);
         middle.setOrientation(LinearLayout.HORIZONTAL);
         middle.setGravity(Gravity.CENTER_VERTICAL);
-        middle.addView(leftCol, new LinearLayout.LayoutParams(dp(SIDE_DP), LinearLayout.LayoutParams.WRAP_CONTENT));
         middle.addView(pinBox, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
-        middle.addView(rightCol, new LinearLayout.LayoutParams(dp(SIDE_DP), LinearLayout.LayoutParams.WRAP_CONTENT));
         root.addView(middle, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
@@ -261,7 +284,7 @@ public class MainActivity extends Activity {
         appsBtn.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             @Override
             public void onFocusChange(View v, boolean hasFocus) {
-                Ui.setBg(appsBtn, Ui.box(MainActivity.this, hasFocus));
+                Ui.setBg(appsBtn, Ui.key(MainActivity.this, hasFocus));
             }
         });
         appsBtn.setOnClickListener(new View.OnClickListener() {
@@ -276,7 +299,7 @@ public class MainActivity extends Activity {
         gearBtn.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             @Override
             public void onFocusChange(View v, boolean hasFocus) {
-                Ui.setBg(gearBtn, Ui.box(MainActivity.this, hasFocus));
+                Ui.setBg(gearBtn, Ui.key(MainActivity.this, hasFocus));
             }
         });
         gearBtn.setOnClickListener(new View.OnClickListener() {
@@ -292,19 +315,27 @@ public class MainActivity extends Activity {
 
         LinearLayout clocks = new LinearLayout(this);
         clocks.setOrientation(LinearLayout.HORIZONTAL);
-        clocks.setGravity(Gravity.CENTER);
-        inTime = clockText(40, Ui.TEXT, "Asia/Kolkata");
-        inDate = clockText(12, Ui.DIM, "Asia/Kolkata");
-        nlTime = clockText(40, Ui.TEXT, "Europe/Amsterdam");
-        nlDate = clockText(12, Ui.DIM, "Europe/Amsterdam");
-        clocks.addView(clockBlock("NETHERLANDS", nlTime, nlDate));
+        clocks.setGravity(Gravity.CENTER_VERTICAL);
+        for (int i = 0; i < 2; i++) {
+            clockTimes[i] = clockText(40, Ui.TEXT, "UTC");
+            clockDates[i] = clockText(12, Ui.DIM, "UTC");
+        }
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(
+                dp(TOP_WEATHER_DP), LinearLayout.LayoutParams.WRAP_CONTENT);
+        wl.rightMargin = dp(CLOCK_GAP_DP);
+        clocks.addView(weatherColumn(weatherTile(0), weatherTile(1)), wl);
+        clocks.addView(clockBlock(0));
         View divider = new View(this);
         divider.setBackgroundColor(0x33FFFFFF);
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(1), dp(64));
-        dlp.leftMargin = dp(32);
-        dlp.rightMargin = dp(32);
+        dlp.leftMargin = dp(CLOCK_GAP_DP);
+        dlp.rightMargin = dp(CLOCK_GAP_DP);
         clocks.addView(divider, dlp);
-        clocks.addView(clockBlock("INDIA", inTime, inDate));
+        clocks.addView(clockBlock(1));
+        LinearLayout.LayoutParams wr = new LinearLayout.LayoutParams(
+                dp(TOP_WEATHER_DP), LinearLayout.LayoutParams.WRAP_CONTENT);
+        wr.leftMargin = dp(CLOCK_GAP_DP);
+        clocks.addView(weatherColumn(weatherTile(2), weatherTile(3)), wr);
         top.addView(clocks, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.CENTER));
@@ -319,16 +350,12 @@ public class MainActivity extends Activity {
         text.addView(ipView, wrap());
         text.addView(ramView, wrap());
 
-        wifiQr = new WifiQr(this);
         LinearLayout right = new LinearLayout(this);
         right.setOrientation(LinearLayout.HORIZONTAL);
         right.setGravity(Gravity.CENTER_VERTICAL);
         right.setPadding(dp(10), dp(6), dp(10), dp(6));
         right.setBackground(flatBorder());
         right.addView(text, wrap());
-        LinearLayout.LayoutParams qlp = new LinearLayout.LayoutParams(dp(QR_DP), dp(QR_DP));
-        qlp.leftMargin = dp(12);
-        right.addView(wifiQr, qlp);
         top.addView(right, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.END | Gravity.CENTER_VERTICAL));
@@ -386,6 +413,16 @@ public class MainActivity extends Activity {
                 return true;
             }
         };
+        // the blue selection sits on the middle card whenever the calendar row has the remote's focus
+        View.OnFocusChangeListener calFocus = new View.OnFocusChangeListener() {
+            @Override
+            public void onFocusChange(View v, boolean hasFocus) {
+                monthC.setSelected(monthL.hasFocus() || monthC.hasFocus() || monthR.hasFocus());
+            }
+        };
+        monthL.setOnFocusChangeListener(calFocus);
+        monthC.setOnFocusChangeListener(calFocus);
+        monthR.setOnFocusChangeListener(calFocus);
         monthL.setOnKeyListener(scroll);
         monthC.setOnKeyListener(scroll);
         monthR.setOnKeyListener(scroll);
@@ -415,7 +452,7 @@ public class MainActivity extends Activity {
         b.setFocusable(true);
         b.setClickable(true);
         b.addView(icon, new LinearLayout.LayoutParams(dp(iconDp), dp(iconDp)));
-        Ui.setBg(b, Ui.box(this, false));
+        Ui.setBg(b, Ui.key(this, false));
         return b;
     }
 
@@ -454,17 +491,19 @@ public class MainActivity extends Activity {
     /** One city in a rounded border, the same border style as the month cards. */
     /** Corners like the calendar cards: a rounded rectangle, not a pill. Used by the side boxes. */
     private GradientDrawable flatBorder() {
-        GradientDrawable border = new GradientDrawable();
+        GradientDrawable border = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[] {0xFF1C1C20, 0xFF0B0B0E});
         border.setCornerRadius(dp(14));
-        border.setStroke(dp(1), 0x55FFFFFF);
+        border.setStroke(dp(1), 0xFF2C2C33);
         return border;
     }
 
     /** The rounded outline shared by the clocks and the network box. */
     private GradientDrawable roundBorder() {
-        GradientDrawable border = new GradientDrawable();
+        GradientDrawable border = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[] {0xFF1C1C20, 0xFF0B0B0E});
         border.setCornerRadius(dp(24));
-        border.setStroke(dp(1), 0x55FFFFFF);
+        border.setStroke(dp(1), 0xFF2C2C33);
         return border;
     }
 
@@ -480,6 +519,8 @@ public class MainActivity extends Activity {
         name.setTextColor(Ui.DIM);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
         name.setLetterSpacing(0.1f);
+        name.setSingleLine(true);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         box.addView(name);
         value.setTextColor(Ui.TEXT);
         value.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
@@ -488,6 +529,21 @@ public class MainActivity extends Activity {
         value.setText("loading...");
         box.addView(value);
         return box;
+    }
+
+    /** Weather tiles stacked beside the clocks, all the same width. */
+    private LinearLayout weatherColumn(View... boxes) {
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(Gravity.CENTER_VERTICAL);
+        for (View b : boxes) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = dp(3);
+            lp.bottomMargin = dp(3);
+            col.addView(b, lp);
+        }
+        return col;
     }
 
     /** Boxes stacked with a little space between them. */
@@ -505,35 +561,69 @@ public class MainActivity extends Activity {
         return col;
     }
 
-    private LinearLayout clockBlock(String city, TextClock time, TextClock date) {
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setGravity(Gravity.CENTER_HORIZONTAL);
-        col.setPadding(dp(14), dp(6), dp(14), dp(6));
-        col.setBackground(roundBorder());
-
+    /** A clock box for slot 0 (left) or 1 (right) beside the calendar. */
+    private LinearLayout clockBlock(int slot) {
+        TextClock time = clockTimes[slot];
+        TextClock date = clockDates[slot];
+        LinearLayout col = clockBlockBox();
         TextView name = new TextView(this);
-        name.setText(city);
         name.setTextColor(Ui.DIM);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         name.setLetterSpacing(0.15f);
         name.setGravity(Gravity.CENTER);
+        name.setSingleLine(true);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        name.setMaxWidth(dp(220));
         name.setMinWidth(dp(150));
+        clockNames[slot] = name;
         col.addView(name);
         col.addView(time, wrap());
         col.addView(date);
         return col;
     }
 
+    /** One weather tile for slot 0 to 3. Its city name is set by applyPlaces(). */
+    private LinearLayout weatherTile(int slot) {
+        LinearLayout box = infoBox("", weatherViews[slot]);
+        // infoBox puts its label first; keep a handle on it so the city can change
+        weatherNames[slot] = (TextView) box.getChildAt(0);
+        return box;
+    }
+
+    /** Puts the chosen clock zones, names and weather cities on Home. Called on start and when Settings changes. */
+    private void applyPlaces() {
+        for (int slot = 0; slot < 2; slot++) {
+            clockNames[slot].setText(prefs.clockLabel(slot));
+            String zone = prefs.clockZone(slot);
+            if (zone.length() > 0) {
+                clockTimes[slot].setTimeZone(zone);
+                clockDates[slot].setTimeZone(zone);
+            }
+        }
+        for (int slot = 0; slot < Places.WEATHER_SLOTS; slot++) {
+            weatherNames[slot].setText(prefs.weatherLabel(slot));
+        }
+        newsTicker.setContent(newsLine());
+        marketTicker.setContent(marketsText());
+    }
+
+    private LinearLayout clockBlockBox() {
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(Gravity.CENTER_HORIZONTAL);
+        col.setPadding(dp(14), dp(6), dp(14), dp(6));
+        col.setBackground(roundBorder());
+        return col;
+    }
+
     private void applyClockFormat() {
         String t = prefs.clock24() ? "HH:mm" : "h:mm a";
         String d = "EEE, d MMM";
-        TextClock[] times = {inTime, nlTime};
-        for (TextClock c : times) {
+        for (TextClock c : clockTimes) {
             c.setFormat12Hour(t);
             c.setFormat24Hour(t);
         }
-        TextClock[] dates = {inDate, nlDate};
+        TextClock[] dates = clockDates;
         for (TextClock c : dates) {
             c.setFormat12Hour(d);
             c.setFormat24Hour(d);
@@ -612,81 +702,194 @@ public class MainActivity extends Activity {
 
     /** Starts a download when none has been made yet or the last one is 15 minutes old. */
     /** Fetches the currency rate and the weather every 15 minutes. */
-    /** One full-width bar of headlines that scrolls from right to left, world, India, then the Netherlands. */
-    private LinearLayout newsRow() {
-        newsView = new TextView(this);
-        newsView.setText("loading news...");
-        newsView.setTextColor(Ui.TEXT);
-        newsView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        newsView.setSingleLine(true);
-        newsView.setEllipsize(android.text.TextUtils.TruncateAt.MARQUEE);
-        newsView.setMarqueeRepeatLimit(-1); // scroll forever
-        newsView.setHorizontallyScrolling(true);
+    /** A clipped window across the bar; the scrolling text sits inside it. */
+    private FrameLayout addWindow(LinearLayout bar, TextView text) {
+        FrameLayout window = new FrameLayout(this);
+        window.setClipChildren(true);
+        window.addView(text, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
+                        FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.START | Gravity.CENTER_VERTICAL));
+        bar.addView(window, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        return window;
+    }
+
+    /** Prices under the news: currencies, indices and gold. Scrolls like the news. */
+    private LinearLayout marketsRow() {
+        marketView = new Ticker.Line(this);
+        marketView.setText("loading...");
+        marketView.setTextColor(Ui.TEXT);
+        marketView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        marketView.setSingleLine(true);
+        marketView.setHorizontallyScrolling(true);
 
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(16), dp(8), dp(16), dp(8));
         bar.setBackground(flatBorder());
-        bar.addView(newsView, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        marketTicker = new Ticker(marketView, addWindow(bar, marketView), 22f); // slower, so the rates are easy to read
         return bar;
     }
 
-    /** Joins the headlines into one line: WORLD: ... | INDIA: ... | NETHERLANDS: ... */
-    private static String newsLine(String[][] headlines) {
+    /** One full-width bar of headlines that scrolls from right to left, world, India, then the Netherlands. */
+    private LinearLayout newsRow() {
+        newsView = new Ticker.Line(this);
+        newsView.setText("loading news...");
+        newsView.setTextColor(Ui.TEXT);
+        newsView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        newsView.setSingleLine(true);
+        newsView.setHorizontallyScrolling(true);
+        newsView.setSingleLine(true);
+
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(16), dp(8), dp(16), dp(8));
+        bar.setBackground(flatBorder());
+        newsTicker = new Ticker(newsView, addWindow(bar, newsView), 45f);
+        return bar;
+    }
+
+    /** Every choice that decides what the news bar and weather tiles show. Changes when Settings changes one. */
+    private String placesKey() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 2; i++) sb.append(prefs.clockLabel(i)).append(prefs.clockZone(i)).append(',');
+        for (int i = 0; i < Places.WEATHER_SLOTS; i++) {
+            sb.append(prefs.weatherLabel(i)).append(prefs.weatherLat(i)).append(prefs.weatherLon(i)).append(',');
+        }
+        for (int i = 0; i < News.NAMES.length; i++) sb.append(prefs.newsOn(i) ? '1' : '0');
+        for (int i = 0; i < Markets.LABEL.length; i++) sb.append(prefs.marketOn(i) ? '1' : '0');
+        return sb.toString();
+    }
+
+    /**
+     * One line for the news bar: the headlines of each source that is on.
+     * Example: WORLD: ...   |   INDIA: ...
+     */
+    private String newsLine() {
         StringBuilder sb = new StringBuilder();
         boolean any = false;
-        for (int i = 0; i < headlines.length; i++) {
-            if (headlines[i] == null) continue;
+        for (int i = 0; i < news.length; i++) {
+            if (!prefs.newsOn(i) || news[i] == null) continue;
             any = true;
-            for (String h : headlines[i]) {
+            for (String h : news[i]) {
                 sb.append(News.NAMES[i]).append(": ").append(h).append("   |   ");
             }
         }
-        return any ? sb.toString() : "loading news...";
+        if (sb.length() == 0) {
+            return anyNewsOn() ? "loading news..." : "Nothing chosen for the news bar. Pick it in Settings";
+        }
+        return sb.toString();
+    }
+
+    private boolean anyNewsOn() {
+        for (int i = 0; i < News.NAMES.length; i++) if (prefs.newsOn(i)) return true;
+        return false;
+    }
+
+    private boolean[] wantedNews() {
+        boolean[] w = new boolean[News.NAMES.length];
+        for (int i = 0; i < w.length; i++) w[i] = prefs.newsOn(i);
+        return w;
     }
 
     private void loadNewsIfDue() {
         long now = SystemClock.elapsedRealtime();
         if (newsPending > 0 || (lastNews != 0 && now - lastNews < newsWait)) return;
-        newsPending = News.NAMES.length;
-        newsFailed = false;
+        boolean[] wanted = wantedNews();
+        int count = 0;
+        for (boolean b : wanted) if (b) count++;
         lastNews = now;
+        if (count == 0) {
+            newsTicker.setContent(newsLine());
+            return;
+        }
+        newsPending = count;
+        newsFailed = false;
         News.fetch(new News.Listener() {
             @Override
             public void onSource(int source, String[] headlines, boolean ok) {
                 if (destroyed) return;
                 news[source] = headlines;
-                newsView.setText(newsLine(news));
-                newsView.setSelected(true); // starts the scroll
+                newsTicker.setContent(newsLine());
                 if (!ok) newsFailed = true;
                 if (--newsPending == 0) newsWait = newsFailed ? FEED_RETRY_MS : NEWS_MS;
             }
-        });
+        }, wanted);
     }
 
     private void loadFeedsIfDue() {
         long now = SystemClock.elapsedRealtime();
         if (feedsPending > 0 || (lastFeeds != 0 && now - lastFeeds < feedsWait)) return;
-        feedsPending = 1 + Feeds.CITY_NAMES.length;
-        feedsFailed = false;
         lastFeeds = now;
-        Feeds.fetch(new Feeds.Listener() {
+        feedsFailed = false;
+        double[] lat = new double[Places.WEATHER_SLOTS];
+        double[] lon = new double[Places.WEATHER_SLOTS];
+        for (int i = 0; i < lat.length; i++) {
+            lat[i] = prefs.weatherLat(i);
+            lon[i] = prefs.weatherLon(i);
+        }
+        feedsPending = Feeds.fetch(new Feeds.Listener() {
             @Override
-            public void onRate(String text, boolean ok) {
+            public void onWeather(int slot, String text, boolean ok) {
                 if (destroyed) return;
-                rateView.setText(text);
+                weatherViews[slot].setText(text);
                 feedDone(ok);
             }
+        }, lat, lon);
+        if (feedsPending == 0) feedsWait = FEEDS_MS;
+    }
 
-            @Override
-            public void onWeather(int city, String text, boolean ok) {
-                if (destroyed) return;
-                weatherViews[city].setText(text);
-                feedDone(ok);
+    /** Every enabled market item, with its change in green when up and red when down. */
+    private CharSequence marketsText() {
+        SpannableStringBuilder sb = new SpannableStringBuilder();
+        boolean any = false;
+        for (int i = 0; i < Markets.LABEL.length; i++) {
+            if (!prefs.marketOn(i)) continue;
+            any = true;
+            Markets.Quote q = quotes[i];
+            if (sb.length() > 0) sb.append("   |   ");
+            sb.append(Markets.LABEL[i]);
+            if (q == null) {
+                sb.append(" loading...");
+            } else if (!q.ok) {
+                sb.append(" unavailable");
+            } else {
+                sb.append(" ").append(Markets.price(i, q.price)).append(" ");
+                int start = sb.length();
+                String arrow = q.pct > 0.005 ? "\u25B2 " : q.pct < -0.005 ? "\u25BC " : "";
+                sb.append(arrow).append(String.format(java.util.Locale.US, "%+.2f%%", q.pct));
+                int color = q.pct < 0 ? Ui.RED : q.pct > 0 ? Ui.GREEN : Ui.TEXT;
+                sb.setSpan(new ForegroundColorSpan(color), start, sb.length(),
+                        android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
-        });
+        }
+        if (!any) return "Nothing chosen for the markets bar. Pick it in Settings";
+        return sb;
+    }
+
+    private void loadMarketsIfDue() {
+        long now = SystemClock.elapsedRealtime();
+        if (marketsPending > 0 || (lastMarkets != 0 && now - lastMarkets < marketsWait)) return;
+        lastMarkets = now;
+        marketsFailed = false;
+        boolean[] wanted = new boolean[Markets.LABEL.length];
+        for (int i = 0; i < wanted.length; i++) wanted[i] = prefs.marketOn(i);
+        marketsPending = Markets.fetch(new Markets.Listener() {
+            @Override
+            public void onQuote(int item, Markets.Quote q) {
+                if (destroyed) return;
+                // a failed refresh keeps the last good price instead of showing "unavailable"
+                if (q.ok || quotes[item] == null || !quotes[item].ok) quotes[item] = q;
+                marketTicker.setContent(marketsText());
+                if (!q.ok) marketsFailed = true;
+                if (--marketsPending == 0) marketsWait = marketsFailed ? FEED_RETRY_MS : FEEDS_MS;
+            }
+        }, wanted);
+        if (marketsPending == 0) {
+            marketTicker.setContent(marketsText());
+            marketsWait = FEEDS_MS;
+        }
     }
 
     /** Counts one finished side-box download. If any failed, the next try comes soon. */
@@ -715,7 +918,7 @@ public class MainActivity extends Activity {
     // ---------------------------------------------------------------- VPN
 
     private void styleVpn() {
-        Ui.setBg(vpnBtn, Ui.box(this, vpnBtn.isFocused()));
+        Ui.setBg(vpnBtn, Ui.key(this, vpnBtn.isFocused()));
         vpnIcon.setTextColor(vpnColor);
     }
 
@@ -824,6 +1027,7 @@ public class MainActivity extends Activity {
         loadWallpaperIfDue();
         loadFeedsIfDue();
         loadNewsIfDue();
+        loadMarketsIfDue();
     }
 
     // ---------------------------------------------------------------- misc

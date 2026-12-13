@@ -1,7 +1,5 @@
 package app.minilauncher;
 
-import io.nayuki.qrcodegen.QrCode;
-
 /** Plain-Java checks for the launcher's pure helpers. Run with ./test.sh. No Android needed. */
 public final class LauncherTest {
     private static int failures;
@@ -27,29 +25,12 @@ public final class LauncherTest {
         check("Thunderstorm".equals(Weather.describe(95)), "code 95 is Thunderstorm");
         check("Mixed".equals(Weather.describe(4)), "unassigned codes fall back to Mixed");
 
-        // Wi-Fi text
-        check(WifiCode.valid("Home", "password1"), "normal network and password are valid");
-        check(!WifiCode.valid("", "password1"), "empty network name is rejected");
-        check(!WifiCode.valid(repeat('x', 33), "password1"), "33-character network name is rejected");
-        check(!WifiCode.valid("Home", "short"), "7-character password is rejected");
-        check(!WifiCode.valid("Home", repeat('p', 64)), "64-character password is rejected");
-        check("WIFI:T:WPA;S:Home;P:password1;;".equals(WifiCode.payload("Home", "password1")),
-                "plain payload format");
-        check(WifiCode.payload("a;b:c,d\\e\"f", "p;w").equals("WIFI:T:WPA;S:a\\;b\\:c\\,d\\\\e\\\"f;P:p\\;w;;"),
-                "special characters are escaped");
-
-        // QR code: the payload encodes at the highest error correction the launcher uses
-        QrCode qr = QrCode.encodeText(WifiCode.payload("Home", "password1"), QrCode.Ecc.HIGH);
-        check(qr.size >= 21 && qr.size % 4 == 1, "QR code has a valid size");
-        check(qr.getModule(0, 0) && qr.getModule(6, 0), "finder pattern is present in the top-left corner");
+        // Places: the lists that Settings cycles through must agree with each other
+        check(Places.CLOCK_LABEL.length == Places.CLOCK_ZONE.length, "clock labels and zones have the same length");
+        check(Places.WEATHER_LABEL.length == Places.WEATHER_LAT.length
+                && Places.WEATHER_LABEL.length == Places.WEATHER_LON.length, "weather labels and coordinates match");
 
         System.out.println(checks + " checks, " + failures + " failed");
         if (failures > 0) System.exit(1);
-    }
-
-    private static String repeat(char c, int n) {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < n; i++) sb.append(c);
-        return sb.toString();
     }
 }
