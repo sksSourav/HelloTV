@@ -114,6 +114,18 @@ public class MainActivity extends Activity {
         getWindow().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
         setContentView(build());
         appsBtn.requestFocus();
+        RemoteLink.start(this); // Wi-Fi listener for the Hello Remote app buttons
+    }
+
+    /** Hello Remote app buttons arrive as F9-F12 over Bluetooth (the accessibility service handles them in other apps). */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        String id = AppLink.idForKey(e.getKeyCode());
+        if (id != null) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) AppLink.open(this, id);
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
     }
 
     @Override
