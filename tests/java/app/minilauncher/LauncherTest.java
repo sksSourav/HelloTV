@@ -37,6 +37,7 @@ public final class LauncherTest {
         check("INR".equals(Items.currencies("eur = inr")[1]) && "USD".equals(Items.currencies("USD/EUR")[0]), "two currencies");
         check(Items.currencies("NIFTY 50") == null && Items.currencies("S&P 500") == null, "an index is not a currency");
 
+        mute();
         trips();
         transitous();
         pages();
@@ -186,6 +187,59 @@ public final class LauncherTest {
         StringBuilder sb = new StringBuilder();
         for (int[] p : Pages.pack(widths, 10, room)) sb.append(p[0]).append('-').append(p[1]).append(' ');
         return sb.toString();
+    }
+
+    /** One key on a stick that mutes itself, as the Mi TV Stick does. Returns its new state. */
+    private static boolean key(MuteState m, boolean stick) {
+        m.stickMutePressed(stick);
+        m.settled(!stick);
+        return !stick;
+    }
+
+    private static void mute() {
+        MuteState m = new MuteState();
+        boolean stick = key(m, false);
+        check(m.isMuted(stick), "muted by the stick's own key");
+        stick = key(m, stick);
+        check(!m.isMuted(stick), "and on again");
+
+        // quick presses, checked once after the last one
+        m.stickMutePressed(false);
+        m.stickMutePressed(true);
+        m.settled(false);
+        check(!m.isMuted(false), "two quick presses change nothing");
+        m.stickMutePressed(false);
+        m.stickMutePressed(true);
+        m.stickMutePressed(false);
+        m.settled(true);
+        check(m.isMuted(true) && !m.isMuted(false), "three quick presses: only the stick's own state counts");
+
+        // only the TV was told (F7)
+        m = new MuteState();
+        m.tvMutePressed();
+        check(m.isMuted(false), "the TV alone is muted");
+        m.tvMutePressed();
+        check(!m.isMuted(false), "the TV alone is on again");
+        m.tvMutePressed();
+        m.volumePressed();
+        check(!m.isMuted(false) && m.isMuted(true), "volume turns the TV's sound on; the stick's state is its own");
+        m.tvMutePressed();
+        stick = key(m, true);
+        check(!m.isMuted(stick), "after a key on the stick itself, an old count for the TV is forgotten");
+
+        // a stick that passes the key on to the TV and does not change
+        m = new MuteState();
+        m.stickMutePressed(false);
+        m.settled(false);
+        check(m.isMuted(false), "passed on to the TV: muted");
+        m.stickMutePressed(false);
+        m.settled(false);
+        check(!m.isMuted(false), "passed on to the TV: on again");
+
+        m.stickMutePressed(false);
+        m.volumePressed();
+        m.settled(false);
+        check(!m.isMuted(false), "mute and at once volume: on");
     }
 
     private static void pages() {

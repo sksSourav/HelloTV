@@ -21,8 +21,8 @@ When the matching item is switched on, the app connects to these public services
 - Background pictures: picsum.photos, a random photo service
 
 ## Permissions
-- Display over other apps: shows VPN, the time, radio icons and a mute sign over other apps. Only you can turn this on, in Settings.
-- Accessibility service (optional): sees which keys are pressed on the remote, to open apps, blink the radio icons and show the mute sign. Keys are not stored or sent, and no screen content is read.
+- Display over other apps: shows VPN, the time, radio icons and a mute icon over other apps. Only you can turn this on, in Settings.
+- Accessibility service (optional): sees which keys are pressed on the remote, to open apps, blink the radio icons and show the mute icon. Keys are not stored or sent, and no screen content is read.
 - Bluetooth: only to show whether it is on.
 - Network access: needed for the items above.
 - Other system permissions are used only for the optional features described in Settings. The launcher works without them.

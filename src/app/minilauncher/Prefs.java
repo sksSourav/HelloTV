@@ -135,7 +135,7 @@ final class Prefs {
     boolean speedBits() { return sp.getBoolean("bits", false); }
     void setSpeedBits(boolean on) { sp.edit().putBoolean("bits", on).apply(); }
 
-    /** VPN, clocks, radio icons and the mute sign drawn over other apps. */
+    /** VPN, clocks, radio icons and the mute icon drawn over other apps. */
     boolean overlayOn() { return sp.getBoolean("overlay", true); }
     void setOverlayOn(boolean on) { sp.edit().putBoolean("overlay", on).apply(); }
 

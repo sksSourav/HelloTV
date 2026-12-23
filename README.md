@@ -2,7 +2,7 @@
 
 A quiet Home screen for Android TV, styled like Hello Remote. It was built for the Xiaomi Mi TV Stick
 (Android 11) and works on other Android TV devices and screen sizes. The Android package is `app.minilauncher`.
-This is version 1.7, with the [MIT License](LICENSE).
+This is version 1.8, with the [MIT License](LICENSE).
 
 ## What it shows
 
@@ -11,7 +11,8 @@ the remote and press OK.
 
 **Top left:** a **VPN** box, green when the WireGuard tunnel is up, yellow while it starts and red when it is off.
 Press OK to switch it, or hold OK to open WireGuard. Next to it are the **Apps** and **Settings** buttons, and the
-**Wi-Fi, Bluetooth and infrared icons** of Hello Remote. They blink when the remote is used.
+**Wi-Fi, Bluetooth and infrared icons** of Hello Remote. They blink when the remote is used. While the
+sound is off, a red mute icon stands beside them.
 
 **Top middle:** two clocks (Netherlands and India by default) with two weather boxes on each side. The left clock
 is the main one: it is larger, and the calendar and the time over other apps follow it. OK on a clock or a city picks
@@ -48,13 +49,13 @@ Press Left or Right on the remote to move through the months. The blue outline m
 **Screen margin:** many TVs cut off the edges of the picture. Hello TV keeps 5% free on every side. If something is
 still hidden, or the space is too wide, change it in Settings > Screen margin (0 to 8%).
 
-**Over other apps:** at the top left VPN (green when connected, yellow when not) and the time of the main clock, the
-radio icons for a moment when the remote is used, and a large mute sign in the middle while the sound is off. There is
-no box behind them, only a thin dark edge around the letters and icons.
+**Over other apps:** in small black boxes at the top left VPN (green when connected, yellow when not), the time of the
+main clock, a red mute icon for as long as the sound is off, and beside it the radio icons for a moment when the remote
+is used.
 
 **With Hello Remote 1.7 or newer:** the TV stick cannot see infrared, so Hello Remote tells it over Bluetooth when it
-used infrared or Wi-Fi, and when it muted the TV (keys F5 to F8). For this, turn on Hello TV once under
-Settings > Accessibility.
+used infrared or Wi-Fi, and when it muted only the TV (keys F5 to F8). For this, turn on Hello TV once under
+Settings > Accessibility. From Hello Remote 1.8 on, its mute button mutes the TV and the stick together.
 
 Weather, rates, news and markets come from the internet. A box that fails to load retries after 20 seconds.
 
@@ -88,7 +89,7 @@ every new upload.
 
     ./test.sh
 
-These run plain-Java checks for the weather, the place lists, the pages of the bars, and the travel times. They need only a JDK.
+These run plain-Java checks for the weather, the mute icon, the place lists, the pages of the bars, and the travel times. They need only a JDK.
 
 ## Install on an Android TV
 
@@ -127,8 +128,9 @@ Open the gear on Home. The Settings screen has:
 - **Index quotes:** indices and gold come from Yahoo Finance's public chart data, which can rate-limit requests.
   A box shows "unavailable" until a later request succeeds. Currency rates come from the European Central Bank
   through Frankfurter.
-- **Mute sign:** the TV does not tell the stick whether it is muted. Hello TV counts the mute presses it hears about, so
-  the sign can be wrong after you mute the TV with its own remote. The next volume press puts it right.
+- **Mute icon:** it follows the sound of the stick itself. The TV does not tell the stick whether it is muted, so the
+  icon does not know when you mute the TV with its own remote.
+- **Hello Remote over Wi-Fi:** while a VPN is on, the stick may not answer Hello Remote over Wi-Fi. Bluetooth still works.
 - **Google News** offers its feeds for personal, non-commercial use only.
 - **Bus times** come from OVapi, which only works over plain HTTP. Everything else uses HTTPS.
 - The stock Google TV launcher may stay the Home app even after you pick Hello TV. Check
@@ -144,10 +146,10 @@ connects only to the services listed in [PRIVACY.md](PRIVACY.md).
 ## Permissions
 
 - **Internet and network state:** weather, rates, news, markets, background photo, and speed readings.
-- **Display over other apps:** VPN, the time, radio icons and the mute sign. You allow it in Settings.
+- **Display over other apps:** VPN, the time, radio icons and the mute icon. You allow it in Settings.
 - **Bluetooth:** only to show whether it is on.
 - **Accessibility (optional):** sees the keys of the remote in other apps, for the app buttons, radio icons and mute
-  sign. It keeps no record of keys and reads no screen content.
+  icon. It keeps no record of keys and reads no screen content.
 - **Kill background processes:** the Default launcher row only, and only while Hello TV is the Home app.
 - **Control WireGuard:** declared by WireGuard. Only works when WireGuard is installed and grants it.
 

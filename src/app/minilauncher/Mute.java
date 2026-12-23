@@ -3,25 +3,57 @@ package app.minilauncher;
 import android.content.Context;
 import android.media.AudioManager;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 
-/**
- * Whether the sound is off. The stick knows its own volume. It cannot know that of the TV, so Hello Remote tells it
- * when the TV's mute or volume was pressed, and this keeps count. That count is wrong when the TV is also muted
- * with its own remote; the next volume press puts it right.
- */
+/** Whether the sound is off now (see MuteState), and telling the red icons when that may have changed. */
 final class Mute {
-    private static boolean tvMuted;
+    /** The stick needs a moment to act on a key. */
+    private static final long SETTLE_MS = 400;
+    private static final Handler UI = new Handler(Looper.getMainLooper());
+    private static final MuteState STATE = new MuteState();
+    private static Context app;
+
+    private static final Runnable SETTLED = new Runnable() {
+        @Override
+        public void run() {
+            STATE.settled(stickMuted(app));
+            Radios.muteChanged();
+        }
+    };
 
     private Mute() {}
 
-    static void tvMutePressed() { tvMuted = !tvMuted; }
+    static void tvMutePressed() {
+        STATE.tvMutePressed();
+        Radios.muteChanged();
+    }
 
-    /** Changing the volume turns the sound back on. */
-    static void tvVolumePressed() { tvMuted = false; }
+    static void tvVolumePressed() {
+        STATE.volumePressed();
+        Radios.muteChanged();
+    }
 
-    static boolean isMuted(Context c) { return tvMuted || stickMuted(c); }
+    static void stickMutePressed(Context c) {
+        app = c.getApplicationContext();
+        STATE.stickMutePressed(stickMuted(app));
+        settleLater();
+    }
 
-    static boolean stickMuted(Context c) {
+    static void stickVolumePressed(Context c) {
+        app = c.getApplicationContext();
+        STATE.volumePressed();
+        settleLater();
+    }
+
+    private static void settleLater() {
+        UI.removeCallbacks(SETTLED);
+        UI.postDelayed(SETTLED, SETTLE_MS);
+    }
+
+    static boolean isMuted(Context c) { return STATE.isMuted(stickMuted(c)); }
+
+    private static boolean stickMuted(Context c) {
         AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && am.isStreamMute(AudioManager.STREAM_MUSIC)) return true;
         return !am.isVolumeFixed() && am.getStreamVolume(AudioManager.STREAM_MUSIC) == 0;

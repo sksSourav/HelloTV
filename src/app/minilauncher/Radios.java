@@ -13,15 +13,20 @@ import android.widget.LinearLayout;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The Wi-Fi, Bluetooth and infrared icons of Hello Remote: grey off, blue on, three white blinks when used. */
+/**
+ * The Wi-Fi, Bluetooth and infrared icons of Hello Remote: grey off, blue on, three white blinks when used. In the same
+ * row, a red mute icon for as long as the sound is off.
+ */
 final class Radios {
     static final int WIFI = 0, BLUETOOTH = 1, INFRARED = 2;
-    private static final int OFF = 0xFF5B616B, FLASH = 0xFFFFFFFF, DARK = 0xFF17345F;
+    private static final int OFF = 0xFF5B616B, FLASH = 0xFFFFFFFF, DARK = 0xFF17345F, MUTE_RED = 0xFFFF3B30;
     private static final int[] ICON = {R.drawable.ic_wifi, R.drawable.ic_bt, R.drawable.ic_ir};
     private static final long ON_MS = 130, GAP_MS = 110;
 
     interface Listener {
         void onUsed(int radio);
+        /** The sound may have been turned off or on. */
+        void onMuteChanged();
     }
 
     private static final Handler UI = new Handler(Looper.getMainLooper());
@@ -45,6 +50,10 @@ final class Radios {
         });
     }
 
+    static void muteChanged() {
+        for (Listener l : new ArrayList<Listener>(LISTENERS)) l.onMuteChanged();
+    }
+
     static boolean isOn(Context c, int radio) {
         try {
             if (radio == INFRARED) return infraredSeen;
@@ -64,38 +73,56 @@ final class Radios {
         }
     }
 
-    /** The three icons next to each other. */
+    /** The icons next to each other. */
     static final class Row extends LinearLayout {
         private final ImageView[] icons = new ImageView[ICON.length];
         private final int[] step = new int[ICON.length];
 
-        private final int off;
+        private final ImageView mute;
 
         Row(Context c) {
-            this(c, false);
-        }
-
-        /** overVideo: no box behind the icons, so they get a dark edge, and the ones that are off are lighter. */
-        Row(Context c, boolean overVideo) {
             super(c);
-            off = overVideo ? 0xFFB4BAC4 : OFF;
-            int edge = overVideo ? Ui.dp(c, 2) : 0;
             setGravity(android.view.Gravity.CENTER);
             for (int i = 0; i < icons.length; i++) {
-                icons[i] = overVideo ? new Outline.Icon(c) : new ImageView(c);
-                icons[i].setPadding(edge, edge, edge, edge);
+                icons[i] = new ImageView(c);
                 icons[i].setImageResource(ICON[i]);
-                LayoutParams lp = new LayoutParams(Ui.dp(c, 15) + 2 * edge, Ui.dp(c, 15) + 2 * edge);
-                if (i > 0) lp.leftMargin = Ui.dp(c, 6);
-                addView(icons[i], lp);
+                addView(icons[i], iconLp());
             }
+            mute = new ImageView(c);
+            mute.setImageResource(R.drawable.ic_mute);
+            mute.setColorFilter(MUTE_RED);
+            addView(mute, iconLp());
             refresh();
         }
 
-        /** Shows which radios are on. */
+        private LayoutParams iconLp() {
+            LayoutParams lp = new LayoutParams(Ui.dp(getContext(), 15), Ui.dp(getContext(), 15));
+            lp.leftMargin = lp.rightMargin = Ui.dp(getContext(), 3);
+            return lp;
+        }
+
+        /** Shows or hides the red mute icon. True when that changed the width of the row. */
+        boolean refreshMute() {
+            int want = Mute.isMuted(getContext()) ? VISIBLE : GONE;
+            if (mute.getVisibility() == want) return false;
+            mute.setVisibility(want);
+            return true;
+        }
+
+        boolean muteShown() {
+            return mute.getVisibility() == VISIBLE;
+        }
+
+        /** Over other apps the radio icons are only there for a moment. */
+        void showRadios(boolean on) {
+            for (ImageView v : icons) v.setVisibility(on ? VISIBLE : GONE);
+        }
+
+        /** Shows which radios are on, and whether the sound is off. */
         void refresh() {
+            refreshMute();
             for (int i = 0; i < icons.length; i++) {
-                if (step[i] == 0) icons[i].setColorFilter(isOn(getContext(), i) ? Ui.ACCENT : off);
+                if (step[i] == 0) icons[i].setColorFilter(isOn(getContext(), i) ? Ui.ACCENT : OFF);
             }
         }
 

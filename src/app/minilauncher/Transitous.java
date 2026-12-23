@@ -18,7 +18,7 @@ import java.util.Set;
  */
 final class Transitous implements TripSource {
     /** How the people of Transitous can reach the maker of this app. */
-    private static final String CONTACT = "https://github.com/sksSourav/Hello-apps";
+    private static final String CONTACT = "https://github.com/sksSourav/HelloTV";
     private static final String BASE = "https://api.transitous.org/api/";
     /** Requests in a day. Two boxes that are looked at all day and all night need 576. */
     static final int DAY_MAX = 600;

@@ -15,7 +15,7 @@ case "$(javac -version 2>&1)" in javac*) ;; *) echo "ERROR: no JDK found; set JA
 OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT
 javac -d "$OUT" -Xlint:-options --release 8 \
-  src/app/minilauncher/Weather.java src/app/minilauncher/Places.java \
+  src/app/minilauncher/Weather.java src/app/minilauncher/Places.java src/app/minilauncher/MuteState.java \
   src/app/minilauncher/Items.java src/app/minilauncher/Pages.java src/app/minilauncher/Json.java src/app/minilauncher/Trip.java src/app/minilauncher/Motis.java src/app/minilauncher/Transport.java \
   tests/java/app/minilauncher/LauncherTest.java
 java -cp "$OUT" app.minilauncher.LauncherTest

@@ -149,6 +149,11 @@ public class MainActivity extends Activity {
         public void onUsed(int radio) {
             radios.blink(radio);
         }
+
+        @Override
+        public void onMuteChanged() {
+            showMute();
+        }
     };
 
     /** A choice was changed on Home: show it and download what it needs now, not at the next refresh. */
@@ -186,7 +191,7 @@ public class MainActivity extends Activity {
             return;
         }
         Radios.listen(radioUsed);
-        radios.refresh();
+        radios.refresh(); // the width that this may change is dealt with in applyPlaces()
         // Remember where the VPN box is drawn, so the one over other apps appears in the same place.
         vpnBtn.post(new Runnable() {
             @Override
@@ -361,7 +366,7 @@ public class MainActivity extends Activity {
         left.addView(gearBtn, buttonLp(Ui.BUTTON_GAP_DP));
 
         radios = new Radios.Row(this);
-        radios.setPadding(dp(9), marginY, dp(9), 0);
+        radios.setPadding(dp(6), marginY, dp(6), 0);
         Ui.setBg(radios, new Tab(this, Tab.TOP, Ui.TAB_RADIUS_DP, false));
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, marginY + dp(Ui.BUTTON_H_DP));
@@ -408,6 +413,11 @@ public class MainActivity extends Activity {
         topRight = text;
         top.addView(text, wrap());
         return top;
+    }
+
+    /** The red mute icon makes the box of the radio icons wider, so the weather gets less room. */
+    private void showMute() {
+        if (radios.refreshMute()) fitTop();
     }
 
     /** Gives the weather the width that the others leave. When that is little, its texts take more lines. */
@@ -1302,6 +1312,7 @@ public class MainActivity extends Activity {
             }
         }
         refreshVpnState(up);
+        showMute();
 
         // every line is padded to the same width on the left, so the block never moves
         boolean bits = prefs.speedBits();
