@@ -49,6 +49,14 @@ final class MonthView extends View {
         invalidate();
     }
 
+    private java.util.TimeZone zone = java.util.TimeZone.getDefault();
+
+    /** Where it has to be a new day for today to move on. */
+    void setZone(java.util.TimeZone z) {
+        zone = z;
+        invalidate();
+    }
+
     @Override
     protected void onDraw(Canvas cv) {
         float w = getWidth();
@@ -64,7 +72,7 @@ final class MonthView extends View {
         cv.drawRoundRect(box, radius, radius, fill);
         cv.drawRoundRect(box, radius, radius, border);
 
-        Calendar today = Calendar.getInstance();
+        Calendar today = Calendar.getInstance(zone);
         Calendar shown = (Calendar) today.clone();
         shown.add(Calendar.MONTH, offset);
         shown.set(Calendar.DAY_OF_MONTH, 1);

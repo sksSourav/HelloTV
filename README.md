@@ -12,8 +12,9 @@ the remote and press OK.
 Press OK to switch it, or hold OK to open WireGuard. Next to it are the **Apps** and **Settings** buttons, and the
 **Wi-Fi, Bluetooth and infrared icons** of Hello Remote. They blink when the remote is used.
 
-**Top middle:** two clocks (Netherlands and India by default) with two weather boxes on each side. OK on a clock or
-a city picks another place from a list, or lets you type a country or city.
+**Top middle:** two clocks (Netherlands and India by default) with two weather boxes on each side. The left clock
+is the main one: it is larger, and the calendar and the time over other apps follow it. OK on a clock or a city picks
+another place from a list, or lets you type a country or city.
 
 **Top right:** download and upload speed, your IP address, and RAM use.
 
@@ -43,8 +44,9 @@ Press Left or Right on the remote to move through the months. The blue outline m
 **Screen margin:** many TVs cut off the edges of the picture. Hello TV keeps 5% free on every side. If something is
 still hidden, or the space is too wide, change it in Settings > Screen margin (0 to 8%).
 
-**Over other apps:** at the top left the VPN box (green when connected, yellow when not) and both clocks, the radio
-icons for a moment when the remote is used, and a large mute sign in the middle while the sound is off.
+**Over other apps:** at the top left VPN (green when connected, yellow when not) and the time of the main clock, the radio
+icons for a moment when the remote is used, and a large mute sign in the middle while the sound is off. There is no box behind them, only a thin dark edge around the letters
+and icons.
 
 **With Hello Remote 1.7 or newer:** the TV stick cannot see infrared, so Hello Remote tells it over Bluetooth when it
 used infrared or Wi-Fi, and when it muted the TV (keys F5 to F8). For this, turn on Hello TV once under
@@ -138,7 +140,7 @@ connects only to the services listed in [PRIVACY.md](PRIVACY.md).
 ## Permissions
 
 - **Internet and network state:** weather, rates, news, markets, background photo, and speed readings.
-- **Display over other apps:** the VPN box, clocks, radio icons and mute sign. You allow it in Settings.
+- **Display over other apps:** VPN, the time, radio icons and the mute sign. You allow it in Settings.
 - **Bluetooth:** only to show whether it is on.
 - **Accessibility (optional):** sees the keys of the remote in other apps, for the app buttons, radio icons and mute
   sign. It keeps no record of keys and reads no screen content.

@@ -36,6 +36,9 @@ final class Prefs {
     void setClockTyped(int slot, String name, String zone) {
         sp.edit().putString("clockName" + slot, name).putString("clockZone" + slot, zone).apply();
     }
+    /** The left clock. The calendar and the time over other apps follow it. */
+    static final int MAIN_CLOCK = 0;
+
     String clockLabel(int slot) {
         String typed = sp.getString("clockName" + slot, "");
         return typed.length() > 0 ? typed : Places.CLOCK_LABEL[clockPlace(slot)];

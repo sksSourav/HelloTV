@@ -3,7 +3,7 @@
 ## Done in the project
 - Ads and trackers blocker and Wi-Fi QR code removed (code, settings, permissions and docs).
 - Target API 36 (Play requires a recent target for new uploads). Minimum API 21. See `build.sh`.
-- Version: `VERSION_CODE=7`, `VERSION_NAME=1.6` in `build.sh`. Raise `VERSION_CODE` by one for every upload.
+- Version: `VERSION_CODE=8`, `VERSION_NAME=1.7` in `build.sh`. Raise `VERSION_CODE` by one for every upload.
 - Home is drawn at 960 x 540 dp and scaled to fit the screen (`FitLayout.java`). Checked on the TV at 1920x1080 (1:1),
   1280x720 at 320 dpi (scaled to 0.67) and 3840x2160 at 480 dpi (scaled to 1.33). The TV display was reset afterwards.
 - Privacy policy draft: `PRIVACY.md` (fill in the contact line and host it on a public URL).

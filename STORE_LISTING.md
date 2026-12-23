@@ -19,7 +19,7 @@ without the clutter of a store front.
 - Three months of calendar, with today circled.
 - Pinned apps in the middle of the screen. Pin the apps you use most from the app grid.
 - Changing background photo, which you can turn off.
-- A VPN status box on Home, and VPN, clocks and a mute sign over other apps while you watch.
+- A VPN status box on Home, and VPN, the time and a mute sign over other apps while you watch.
 - Adjusts to any TV size, from 720p sticks to 4K panels.
 
 Hello TV has no accounts, no ads and no tracking. It only connects to the public services it needs for weather,
@@ -40,7 +40,7 @@ Privacy policy URL: ______________________ (host PRIVACY.md publicly and paste i
 - Can users request deletion? Uninstalling the app removes its stored settings.
 
 ## Permissions to explain
-- Display over other apps: shows the VPN box, clocks, radio icons and mute sign over other apps. The user turns it on in Settings.
+- Display over other apps: shows VPN, the time, radio icons and a mute sign over other apps. The user turns it on in Settings.
 - Kill background processes: used only by the Default launcher option in Settings.
 - Control WireGuard: works only when the WireGuard app is installed and grants it.
 - Internet and network state: weather, rates, news, markets, photos, and speed readings.

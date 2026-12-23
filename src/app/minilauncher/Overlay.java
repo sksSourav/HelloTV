@@ -1,10 +1,8 @@
 package app.minilauncher;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -19,9 +17,9 @@ import android.widget.TextClock;
 import android.widget.TextView;
 
 /**
- * What the launcher shows over every other app. At the top left, hanging from the edge as on Home: the VPN box (green
- * while the tunnel is up, yellow when it is not), the two clocks, and for a moment the radio icons when the remote is
- * used. In the middle: a large mute sign while the sound is off. Display only: it takes no focus and no touches, so
+ * What the launcher shows over every other app, without any box behind it. At the top left: VPN (green while the tunnel
+ * is up, yellow when it is not), the time of the main clock, and for a moment the radio icons when the remote is used.
+ * In the middle: a large mute sign while the sound is off. Display only: it takes no focus and no touches, so
  * it never steals the remote from a movie. Needs "Display over other apps" (SYSTEM_ALERT_WINDOW).
  */
 final class Overlay {
@@ -35,8 +33,7 @@ final class Overlay {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final LinearLayout bar;
     private final TextView vpn;
-    private final TextView[] names = new TextView[2];
-    private final TextClock[] times = new TextClock[2];
+    private final TextClock time;
     private final Radios.Row radios;
     private final ImageView mute;
     private boolean shown;
@@ -74,41 +71,27 @@ final class Overlay {
         bar = new LinearLayout(app);
         bar.setOrientation(LinearLayout.HORIZONTAL);
 
-        vpn = text(Ui.BUTTON_SP, Color.BLACK);
+        vpn = new Outline.Text(app);
+        vpn.setTextSize(TypedValue.COMPLEX_UNIT_SP, Ui.BUTTON_SP + 2);
+        vpn.setGravity(Gravity.CENTER);
         vpn.setText("VPN");
         vpn.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        bar.addView(vpn, new LinearLayout.LayoutParams(dp(Ui.BUTTON_W_DP), LinearLayout.LayoutParams.WRAP_CONTENT));
+        bar.addView(vpn, next(0));
 
-        for (int i = 0; i < 2; i++) {
-            LinearLayout box = new LinearLayout(app);
-            box.setGravity(Gravity.CENTER);
-            box.setPadding(dp(10), 0, dp(10), 0);
-            box.setBackground(new Tab(app, Tab.TOP, Ui.TAB_RADIUS_DP, false));
-            names[i] = text(9, Ui.DIM);
-            names[i].setSingleLine(false);
-            names[i].setMaxWidth(dp(160)); // a longer name takes more lines
-            box.addView(names[i]);
-            times[i] = new TextClock(app);
-            times[i].setTextColor(Ui.TEXT);
-            times[i].setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-            times[i].setPadding(dp(7), 0, 0, 0);
-            box.addView(times[i]);
-            bar.addView(box, next(LinearLayout.LayoutParams.WRAP_CONTENT));
-        }
+        time = new Outline.Clock(app);
+        time.setTextColor(Ui.TEXT);
+        time.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        time.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        time.setGravity(Gravity.CENTER);
+        bar.addView(time, next(Ui.BUTTON_GAP_DP));
 
-        radios = new Radios.Row(app);
-        radios.setPadding(dp(9), 0, dp(9), 0);
-        radios.setBackground(new Tab(app, Tab.TOP, Ui.TAB_RADIUS_DP, false));
+        radios = new Radios.Row(app, true);
         radios.setVisibility(View.GONE);
-        bar.addView(radios, next(LinearLayout.LayoutParams.WRAP_CONTENT));
+        bar.addView(radios, next(Ui.BUTTON_GAP_DP));
 
-        mute = new ImageView(app);
+        mute = new Outline.Icon(app);
         mute.setImageResource(R.drawable.ic_mute);
         mute.setPadding(dp(30), dp(30), dp(30), dp(30));
-        GradientDrawable disc = new GradientDrawable();
-        disc.setShape(GradientDrawable.OVAL);
-        disc.setColor(0xB0000000);
-        mute.setBackground(disc);
     }
 
     /** Shows it while the launcher is in the background, hides it while the launcher is in front. */
@@ -125,18 +108,15 @@ final class Overlay {
     private void setVisible(boolean on) {
         if (on && !shown && canDraw()) {
             Prefs p = new Prefs(app);
-            for (int i = 0; i < 2; i++) {
-                names[i].setText(p.clockLabel(i));
-                times[i].setTimeZone(p.clockZone(i));
-                times[i].setFormat12Hour(p.clock24() ? "HH:mm" : "h:mm a");
-                times[i].setFormat24Hour(p.clock24() ? "HH:mm" : "h:mm a");
-            }
-            // the boxes come from the top edge, but what is in them starts below the screen margin
+            time.setTimeZone(p.clockZone(Prefs.MAIN_CLOCK));
+            time.setFormat12Hour(p.clock24() ? "HH:mm" : "h:mm a");
+            time.setFormat24Hour(p.clock24() ? "HH:mm" : "h:mm a");
+            // everything starts below the screen margin
             int top = Ui.marginY(app);
             for (int i = 0; i < bar.getChildCount(); i++) {
-                View box = bar.getChildAt(i);
-                box.setPadding(box.getPaddingLeft(), top, box.getPaddingRight(), 0);
-                box.setMinimumHeight(top + dp(Ui.BUTTON_H_DP));
+                View v = bar.getChildAt(i);
+                v.setPadding(dp(2), top, dp(2), 0);
+                v.setMinimumHeight(top + dp(Ui.BUTTON_H_DP));
             }
             WindowManager.LayoutParams lp = window(
                     WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT);
@@ -174,7 +154,7 @@ final class Overlay {
     }
 
     private void refresh() {
-        Ui.setBg(vpn, new Tab(app, Tab.TOP, Ui.TAB_RADIUS_DP, Vpn.isUp(app) ? Ui.GREEN : Ui.AMBER, false));
+        vpn.setTextColor(Vpn.isUp(app) ? Ui.GREEN : Ui.AMBER);
         refreshMute();
     }
 
@@ -190,18 +170,10 @@ final class Overlay {
         muteShown = want;
     }
 
-    private TextView text(float sp, int color) {
-        TextView t = new TextView(app);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        t.setTextColor(color);
-        t.setGravity(Gravity.CENTER);
-        t.setSingleLine(true);
-        return t;
-    }
-
-    private LinearLayout.LayoutParams next(int width) {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(width, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.leftMargin = dp(Ui.BUTTON_GAP_DP);
+    private LinearLayout.LayoutParams next(int gapDp) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.leftMargin = dp(gapDp);
         return lp;
     }
 

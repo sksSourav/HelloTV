@@ -69,13 +69,23 @@ final class Radios {
         private final ImageView[] icons = new ImageView[ICON.length];
         private final int[] step = new int[ICON.length];
 
+        private final int off;
+
         Row(Context c) {
+            this(c, false);
+        }
+
+        /** overVideo: no box behind the icons, so they get a dark edge, and the ones that are off are lighter. */
+        Row(Context c, boolean overVideo) {
             super(c);
+            off = overVideo ? 0xFFB4BAC4 : OFF;
+            int edge = overVideo ? Ui.dp(c, 2) : 0;
             setGravity(android.view.Gravity.CENTER);
             for (int i = 0; i < icons.length; i++) {
-                icons[i] = new ImageView(c);
+                icons[i] = overVideo ? new Outline.Icon(c) : new ImageView(c);
+                icons[i].setPadding(edge, edge, edge, edge);
                 icons[i].setImageResource(ICON[i]);
-                LayoutParams lp = new LayoutParams(Ui.dp(c, 15), Ui.dp(c, 15));
+                LayoutParams lp = new LayoutParams(Ui.dp(c, 15) + 2 * edge, Ui.dp(c, 15) + 2 * edge);
                 if (i > 0) lp.leftMargin = Ui.dp(c, 6);
                 addView(icons[i], lp);
             }
@@ -85,7 +95,7 @@ final class Radios {
         /** Shows which radios are on. */
         void refresh() {
             for (int i = 0; i < icons.length; i++) {
-                if (step[i] == 0) icons[i].setColorFilter(isOn(getContext(), i) ? Ui.ACCENT : OFF);
+                if (step[i] == 0) icons[i].setColorFilter(isOn(getContext(), i) ? Ui.ACCENT : off);
             }
         }
 

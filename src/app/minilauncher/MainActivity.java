@@ -69,7 +69,7 @@ public class MainActivity extends Activity {
     private static final int CLOCK_GAP_DP = 6;
     /** Width of the weather boxes beside the clocks, when there is room; see fitTop(). */
     private static final int TOP_WEATHER_DP = 126, TOP_WEATHER_MIN_DP = 70;
-    private static final int CLOCK_MIN_DP = 92;
+    private static final int MAIN_CLOCK_MIN_DP = 108, CLOCK_MIN_DP = 80;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     /** Set in onDestroy. Downloads that finish after this must not touch the views. */
@@ -373,7 +373,7 @@ public class MainActivity extends Activity {
 
         LinearLayout clocks = new SameHeight(this);
         for (int i = 0; i < 2; i++) {
-            clockTimes[i] = clockText(38, Ui.TEXT, "UTC");
+            clockTimes[i] = clockText(38, i == Prefs.MAIN_CLOCK ? Ui.TEXT : Ui.DIM, "UTC"); // sizes: applyClockFormat()
             clockDates[i] = clockText(12, Ui.DIM, "UTC");
         }
         weatherColumns[0] = weatherColumn(0, 1);
@@ -584,8 +584,9 @@ public class MainActivity extends Activity {
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         name.setLetterSpacing(0.1f);
         name.setGravity(Gravity.CENTER);
-        name.setMaxWidth(dp(CLOCK_MIN_DP)); // a longer name takes more lines
-        name.setMinWidth(dp(CLOCK_MIN_DP));
+        int width = dp(slot == Prefs.MAIN_CLOCK ? MAIN_CLOCK_MIN_DP : CLOCK_MIN_DP);
+        name.setMaxWidth(width); // a longer name takes more lines
+        name.setMinWidth(width);
         col.setMinimumHeight(marginY + dp(80)); // the weather beside it needs this much, also with the smaller 12-hour time
         clockNames[slot] = name;
         col.addView(name);
@@ -892,6 +893,7 @@ public class MainActivity extends Activity {
                 clockDates[slot].setTimeZone(zone);
             }
         }
+        for (MonthView m : new MonthView[] {monthL, monthC, monthR}) if (m != null) m.setZone(mainZone());
         for (int slot = 0; slot < Places.WEATHER_SLOTS; slot++) {
             weatherNames[slot].setText(prefs.weatherLabel(slot));
         }
@@ -900,13 +902,21 @@ public class MainActivity extends Activity {
         fitTop();
     }
 
+    /** The day of the calendar is that of the main clock. */
+    private java.util.TimeZone mainZone() {
+        String zone = prefs.clockZone(Prefs.MAIN_CLOCK);
+        return zone.length() > 0 ? java.util.TimeZone.getTimeZone(zone) : java.util.TimeZone.getDefault();
+    }
+
     private void applyClockFormat() {
         String t = prefs.clock24() ? "HH:mm" : "h:mm a";
         String d = "EEE, d MMM";
-        for (TextClock c : clockTimes) {
-            c.setFormat12Hour(t);
-            c.setFormat24Hour(t);
-            c.setTextSize(TypedValue.COMPLEX_UNIT_SP, prefs.clock24() ? 38 : 25); // "12:45 PM" is wider
+        for (int i = 0; i < 2; i++) {
+            boolean main = i == Prefs.MAIN_CLOCK;
+            clockTimes[i].setFormat12Hour(t);
+            clockTimes[i].setFormat24Hour(t);
+            clockTimes[i].setTextSize(TypedValue.COMPLEX_UNIT_SP,
+                    prefs.clock24() ? main ? 46 : 28 : main ? 30 : 19); // "12:45 PM" is wider
         }
         TextClock[] dates = clockDates;
         for (TextClock c : dates) {
@@ -1301,7 +1311,7 @@ public class MainActivity extends Activity {
 
         ramView.setText(rightAligned("RAM " + Stats.ram(this)));
 
-        int day = Calendar.getInstance().get(Calendar.DAY_OF_MONTH);
+        int day = Calendar.getInstance(mainZone()).get(Calendar.DAY_OF_MONTH);
         if (day != lastDay) {
             lastDay = day;
             showMonths(); // also redraws the circled today

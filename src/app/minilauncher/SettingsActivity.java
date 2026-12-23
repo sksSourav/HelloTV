@@ -136,7 +136,7 @@ public class SettingsActivity extends Activity {
                 });
         boolean overlay = overlayGranted();
         addRow("Show over other apps", overlay
-                        ? "VPN, both clocks, a mute sign, and the radio icons when the remote is used"
+                        ? "VPN, the time of the left clock, a mute sign, and the radio icons when the remote is used"
                         : "Needs permission to display over other apps. Press OK to allow it",
                 !overlay ? "SETUP" : prefs.overlayOn() ? "ON" : "OFF", new Runnable() {
                     @Override

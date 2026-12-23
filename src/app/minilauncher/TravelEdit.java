@@ -108,9 +108,21 @@ final class TravelEdit {
         box.addView(input);
         box.addView(state);
         box.addView(results);
-        ScrollView scroll = new ScrollView(a);
+        final ScrollView scroll = new ScrollView(a);
         scroll.addView(box);
         state.setText("Type at least " + LETTERS + " letters");
+        scroll.setOnScrollChangeListener(new View.OnScrollChangeListener() {
+            @Override
+            public void onScrollChange(View v, int x, int y, int oldX, int oldY) {
+                wholeOnly(scroll, results, results.getTop());
+            }
+        });
+        scroll.getViewTreeObserver().addOnGlobalLayoutListener(new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override
+            public void onGlobalLayout() {
+                wholeOnly(scroll, results, results.getTop()); // also when the keyboard comes or goes
+            }
+        });
         final AlertDialog dialog = new AlertDialog.Builder(a).setTitle(title).setView(scroll)
                 .setNegativeButton("Cancel", null).create();
         final int[] turn = {0}; // only the answer to the last question counts
@@ -215,7 +227,7 @@ final class TravelEdit {
         scroll.setOnScrollChangeListener(new View.OnScrollChangeListener() {
             @Override
             public void onScrollChange(View v, int x, int y, int oldX, int oldY) {
-                wholeOnly(scroll, list);
+                wholeOnly(scroll, list, 0);
             }
         });
         list.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
@@ -224,7 +236,7 @@ final class TravelEdit {
                 scroll.post(new Runnable() {
                     @Override
                     public void run() {
-                        wholeOnly(scroll, list);
+                        wholeOnly(scroll, list, 0);
                     }
                 });
             }
@@ -233,11 +245,43 @@ final class TravelEdit {
         d.getWindow().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
         d.setContentView(scroll);
         d.show();
+        // Up and Down go from trip to trip; only a trip that is higher than the screen is scrolled through
+        final List<View> stops = new ArrayList<View>();
+        for (int i = 0; i < list.getChildCount(); i++) if (list.getChildAt(i).isFocusable()) stops.add(list.getChildAt(i));
+        for (int i = 0; i < stops.size(); i++) {
+            final View up = i > 0 ? stops.get(i - 1) : null, down = i + 1 < stops.size() ? stops.get(i + 1) : null;
+            stops.get(i).setOnKeyListener(new View.OnKeyListener() {
+                @Override
+                public boolean onKey(View v, int code, KeyEvent e) {
+                    boolean goDown = code == KeyEvent.KEYCODE_DPAD_DOWN;
+                    if (!goDown && code != KeyEvent.KEYCODE_DPAD_UP || e.getAction() != KeyEvent.ACTION_DOWN) return false;
+                    int seen = scroll.getHeight() - scroll.getPaddingTop() - scroll.getPaddingBottom();
+                    if (goDown ? v.getBottom() > scroll.getScrollY() + seen : v.getTop() < scroll.getScrollY()) {
+                        scroll.smoothScrollBy(0, goDown ? seen / 2 : -seen / 2);
+                    } else if (goDown && down != null) {
+                        down.requestFocus();
+                        // ScrollView forgets its own padding when it brings something into sight
+                        final int to = Math.min(down.getBottom() - seen, down.getTop());
+                        scroll.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (to > scroll.getScrollY()) scroll.smoothScrollTo(0, to);
+                            }
+                        });
+                    } else if (!goDown && up != null) {
+                        up.requestFocus();
+                        if (up == stops.get(0)) scroll.smoothScrollTo(0, 0); // the title too
+                    }
+                    return true;
+                }
+            });
+        }
+        stops.get(0).requestFocus();
     }
 
     /** Nothing is cut at the edges: what is not completely in sight is not drawn, unless it is higher than the screen. */
-    private static void wholeOnly(ScrollView scroll, LinearLayout list) {
-        int top = scroll.getScrollY(), height = scroll.getHeight() - scroll.getPaddingTop() - scroll.getPaddingBottom();
+    private static void wholeOnly(ScrollView scroll, LinearLayout list, int offset) {
+        int top = scroll.getScrollY() - offset, height = scroll.getHeight() - scroll.getPaddingTop() - scroll.getPaddingBottom();
         for (int i = 0; i < list.getChildCount(); i++) {
             View v = list.getChildAt(i);
             boolean whole = v.getTop() >= top && v.getBottom() <= top + height;
