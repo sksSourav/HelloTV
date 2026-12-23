@@ -109,6 +109,7 @@ final class TransportFeed {
             r.dep = or(Transport.parse(a.optString("ExpectedDepartureTime")), r.plannedDep);
             r.plannedArr = Transport.parse(b.optString("TargetArrivalTime"));
             r.arr = or(Transport.parse(b.optString("ExpectedArrivalTime")), r.plannedArr);
+            r.live = !"PLANNED".equals(status) && !"UNKNOWN".equals(status);
             r.cancelled = "CANCEL".equals(status) || "CANCEL".equals(b.optString("TripStopStatus"));
             if (r.plannedDep != 0) out.add(r);
         }
@@ -136,6 +137,7 @@ final class TransportFeed {
             r.dep = or(Transport.parse(a.optString("actualDateTime")), r.plannedDep);
             r.plannedArr = Transport.parse(b.optString("plannedDateTime"));
             r.arr = or(Transport.parse(b.optString("actualDateTime")), r.plannedArr);
+            r.live = a.optString("actualDateTime").length() > 0;
             r.cancelled = leg.optBoolean("cancelled") || "CANCELLED".equals(trip.optString("status"));
             if (r.plannedDep != 0) out.add(r);
         }

@@ -77,16 +77,7 @@ final class HomeEdit {
 
     /** One line to type in. secret keeps the keyboard from learning or suggesting words. */
     static void type(Activity a, String title, String hint, String now, boolean secret, final Typed done) {
-        final EditText input = new EditText(a);
-        input.setTextColor(Ui.TEXT);
-        input.setInputType(InputType.TYPE_CLASS_TEXT
-                | (secret ? InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD : InputType.TYPE_TEXT_FLAG_CAP_SENTENCES));
-        input.setHorizontallyScrolling(false); // a long text goes on in the next line; Enter still saves
-        input.setMaxLines(Integer.MAX_VALUE);
-        input.setImeOptions(EditorInfo.IME_ACTION_DONE);
-        input.setHint(hint);
-        input.setText(now);
-        input.setSelection(input.length());
+        final EditText input = field(a, hint, now, secret);
         android.widget.FrameLayout padded = new android.widget.FrameLayout(a);
         padded.setPadding(Ui.dp(a, 20), 0, Ui.dp(a, 20), 0);
         padded.addView(input);
@@ -110,6 +101,21 @@ final class HomeEdit {
             }
         });
         Ui.show(dialog);
+    }
+
+    /** Where the user types. A long text goes on in the next line. */
+    static EditText field(Activity a, String hint, String now, boolean secret) {
+        EditText input = new EditText(a);
+        input.setTextColor(Ui.TEXT);
+        input.setInputType(InputType.TYPE_CLASS_TEXT
+                | (secret ? InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD : InputType.TYPE_TEXT_FLAG_CAP_SENTENCES));
+        input.setHorizontallyScrolling(false); // a long text goes on in the next line; Enter still saves
+        input.setMaxLines(Integer.MAX_VALUE);
+        input.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        input.setHint(hint);
+        input.setText(now);
+        input.setSelection(input.length());
+        return input;
     }
 
     private static void say(Activity a, String s) {

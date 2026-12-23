@@ -19,15 +19,19 @@ final class Transport {
     static final long CHANGE_MS = 4 * 60 * 1000;
     static final int ROWS = 3;
     static final int ON_TIME = 0, LATE = 1, CANCELLED = 2;
+    /** Only the timetable is known, so nobody knows whether it is on time. */
+    static final int PLANNED = 3;
 
     /** One bus or train between two stops. */
     static final class Ride {
         String line = "";
         long plannedDep, dep, plannedArr, arr;
         boolean cancelled;
+        /** False when only the timetable is known. */
+        boolean live = true;
 
         int state() {
-            return cancelled ? CANCELLED : minutesLate() >= 1 ? LATE : ON_TIME;
+            return cancelled ? CANCELLED : minutesLate() >= 1 ? LATE : live ? ON_TIME : PLANNED;
         }
 
         int minutesLate() {
@@ -115,9 +119,42 @@ final class Transport {
             }
             row.detail = (lost != null ? clock(lost.plannedDep) + " cancelled, " : "train ") + time(next)
                     + " \u2192 " + clock(next.arr);
-            if (row.state == ON_TIME && (lost != null || next.state() == LATE)) row.state = LATE;
+            if ((row.state == ON_TIME || row.state == PLANNED) && (lost != null || next.state() == LATE)) row.state = LATE;
         }
         return rows;
+    }
+
+    /** The same journeys for the details screen: each bus, with the first train it can catch when trains are known. */
+    static List<Trip> trips(List<Ride> buses, List<Ride> trains, long now) {
+        List<Trip> out = new ArrayList<Trip>();
+        for (Ride b : upcoming(buses, now)) {
+            Trip t = new Trip();
+            t.legs.add(leg("bus", b, "Amstelveen Busstation", "Station Bijlmer ArenA, Amsterdam"));
+            if (trains != null) {
+                for (Ride r : upcoming(trains, 0)) {
+                    if (r.cancelled || b.arr == 0 || r.dep < b.arr + CHANGE_MS) continue;
+                    t.legs.add(leg("train", r, "Amsterdam Bijlmer ArenA", "Utrecht Centraal"));
+                    break;
+                }
+            }
+            out.add(t);
+        }
+        return out;
+    }
+
+    private static Trip.Leg leg(String mode, Ride r, String from, String to) {
+        Trip.Leg l = new Trip.Leg();
+        l.mode = mode;
+        l.line = r.line;
+        l.from = from;
+        l.to = to;
+        l.plannedDep = r.plannedDep;
+        l.dep = r.dep;
+        l.plannedArr = r.plannedArr;
+        l.arr = r.arr;
+        l.cancelled = r.cancelled;
+        l.live = r.live;
+        return l;
     }
 
     private static Row busRow(Ride b) {
@@ -125,7 +162,8 @@ final class Transport {
         row.state = b.state();
         row.time = b.cancelled ? clock(b.plannedDep) : time(b);
         row.line = "bus " + b.line;
-        row.detail = b.cancelled ? "cancelled" : b.arr == 0 ? "no arrival time yet" : "arrives " + clock(b.arr);
+        row.detail = b.cancelled ? "cancelled" : b.arr == 0 ? "no arrival time yet"
+                : "arrives " + clock(b.arr) + (row.state == PLANNED ? ", no live time" : "");
         return row;
     }
 

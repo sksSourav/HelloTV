@@ -44,8 +44,8 @@ if [ "${JMAJOR:-0}" -ge 9 ]; then JFLAGS="--release 8"; else JFLAGS="-source 8 -
 
 # Store release settings. Bump VERSION_CODE by 1 for every upload to Google Play (it must always go up).
 TARGET_SDK=36      # Google Play requires a recent target API level for new uploads
-VERSION_CODE=6
-VERSION_NAME=1.5
+VERSION_CODE=7
+VERSION_NAME=1.6
 
 rm -rf build && mkdir -p build/classes build/dex build/gen
 

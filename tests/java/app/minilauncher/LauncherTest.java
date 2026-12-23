@@ -37,6 +37,7 @@ public final class LauncherTest {
         check("INR".equals(Items.currencies("eur = inr")[1]) && "USD".equals(Items.currencies("USD/EUR")[0]), "two currencies");
         check(Items.currencies("NIFTY 50") == null && Items.currencies("S&P 500") == null, "an index is not a currency");
 
+        trips();
         pages();
         transport();
 
@@ -65,6 +66,96 @@ public final class LauncherTest {
             sb.append(r.state).append(' ').append(r.time).append(' ').append(r.line).append(' ').append(r.detail).append('|');
         }
         return sb.toString();
+    }
+
+    private static String leg(String mode, String line, String dep, String arr, int late, String more) {
+        return "{'mode':'" + mode + "','displayName':'" + line + "','headsign':'Far Away','realTime':true,"
+                + "'from':{'name':'A " + mode + "','lat':52.1,'lon':4.9,'scheduledTrack':'4','track':'5b'},"
+                + "'to':{'name':'B " + mode + "','lat':52.2,'lon':5,'scheduledTrack':'7'},"
+                + "'scheduledStartTime':'2026-12-23T" + dep + ":00Z','scheduledEndTime':'2026-12-23T" + arr + ":00Z',"
+                + "'startTime':'" + utc(dep, late) + "','endTime':'" + utc(arr, late) + "'" + more + "}";
+    }
+
+    private static String utc(String clock, int late) {
+        int m = Integer.parseInt(clock.substring(0, 2)) * 60 + Integer.parseInt(clock.substring(3)) + late;
+        return String.format("2026-12-23T%02d:%02d:00Z", m / 60, m % 60);
+    }
+
+    private static String trip(String... legs) {
+        return "{'duration':1,'transfers':0,'legs':[" + String.join(",", legs) + "]}";
+    }
+
+    private static java.util.List<Trip> plan(String... trips) {
+        return Motis.trips(("{'itineraries':[" + String.join(",", trips) + "],'direct':["
+                + trip(leg("WALK", "", "10:00", "10:12", 0, "")) + "]}").replace('\'', '"'));
+    }
+
+    private static boolean refused(String text) {
+        try {
+            Motis.trips(text);
+            return false;
+        } catch (RuntimeException e) {
+            return true;
+        }
+    }
+
+    private static void trips() {
+        String walk = leg("WALK", "", "10:00", "10:04", 0, "");
+        String bus = leg("BUS", "300", "10:05", "10:20", 0, "");
+        String train = leg("REGIONAL_RAIL", "Sprinter", "10:30", "10:50", 0, "");
+        long at = at("11:00"); // the answers are in world time, an hour behind the Netherlands
+        check("0 11:05 bus 300, train arrives 11:50, 1 change|".equals(show(Trip.rows(plan(trip(walk, bus, walk, train)), at))),
+                "on time: " + show(Trip.rows(plan(trip(walk, bus, walk, train)), at)));
+        check("1 11:05 +3 bus 300 arrives 11:23, direct|".equals(show(Trip.rows(plan(
+                trip(leg("BUS", "300", "10:05", "10:20", 3, ""))), at))), "late");
+        check("2 11:05 bus 300, train train cancelled|".equals(show(Trip.rows(plan(
+                trip(bus, leg("LONG_DISTANCE", "IC 1", "10:30", "10:50", 0, ",'cancelled':true"))), at))), "cancelled train");
+        check("3 11:05 bus 300 arrives 11:20, direct, no live time|".equals(show(Trip.rows(plan(
+                trip(bus.replace("true", "false"))), at))), "without live times it is not called on time");
+        check("3 11:05 bus 300, train arrives 11:50, 1 change, no live time|".equals(show(Trip.rows(plan(
+                trip(bus, train.replace("true", "false"))), at))), "live for one leg only is not on time either");
+        check("3 walk 12 min nothing to wait for|".equals(show(Trip.rows(plan(), at("23:00")))), "on foot only");
+        check(Trip.rows(Motis.trips("{\"itineraries\":[],\"direct\":[]}"), at).isEmpty()
+                && Trip.rows(Motis.trips("{\"itineraries\":[]}"), at).isEmpty(), "no trips found");
+        check(refused("{\"error\":\"x\"}") && refused("[]") && refused("<html>") && refused(""), "something else is not an empty list");
+        check(plan(trip(bus.replace("'startTime':'2026", "'startTime':'x"))).get(0).walkOnly(), "a trip without a time is left out");
+
+        java.util.List<Trip> many = plan(trip(leg("BUS", "9", "10:40", "10:50", 0, "")),
+                trip(leg("BUS", "1", "09:50", "10:01", 0, "")), trip(leg("BUS", "2", "09:58", "10:10", 4, "")),
+                trip(leg("BUS", "3", "10:05", "10:10", 0, ",'cancelled':true")), trip(leg("BUS", "4", "10:06", "10:10", 0, "")));
+        String rows = show(Trip.rows(many, at));
+        check(rows.startsWith("1 10:58 +4 bus 2 ") && rows.contains("|2 11:05 bus 3 cancelled|0 11:06 bus 4 ")
+                && !rows.contains("bus 9"), "in order, gone ones left out: " + rows);
+        String off = leg("BUS", "3", "10:05", "10:10", 0, ",'cancelled':true");
+        check(show(Trip.rows(plan(trip(off), trip(off), trip(off), trip(train)), at)).contains("0 11:30 train "), "one that runs is always shown");
+
+        String name = "Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogoch, Station Road (opposite the Old Post Office)";
+        Trip far = plan(trip(walk, bus.replace("A BUS", name), train)).get(0);
+        String all = far.heading() + "\n" + far.details();
+        check(all.contains(name) && all.contains("platform 5b") && all.contains("platform 7") && all.contains("train Sprinter towards Far Away")
+                && all.startsWith("11:05 \u2192 11:50, 45 min, 1 change") && all.contains("Walk 4 min to B WALK"), "details in full: " + all);
+        check(plan(trip(bus.replace("}", ",'cancelled':true}"))).get(0).details().get(0).contains("CANCELLED"), "a stop that is passed by is cancelled");
+        check("train".equals(Motis.mode("HIGHSPEED_RAIL")) && "metro".equals(Motis.mode("SUBWAY")) && "tram".equals(Motis.mode("TRAM"))
+                && "aerial lift".equals(Motis.mode("AERIAL_LIFT")) && "ride".equals(Motis.mode("")), "words for the modes");
+        check(Motis.time("2026-12-23T12:05:00+01:00") == at("12:05") && Motis.time("2026-12-23T11:05:00Z") == at("12:05")
+                && Motis.time("soon") == 0, "times with a zone");
+
+        String s = "{'type':'STOP','name':'Centraal Station','id':'nl_1','lat':52.1,'lon':5,'country':'nl','areas':"
+                + "[{'name':'Nederland'},{'name':'Utrecht','default':true}]}";
+        java.util.List<Trip.Stop> stops = Motis.stops(("[" + s + "," + s.replace("nl_1", "other") + "," + s.replace("'Utrecht'", "'Den Haag'")
+                + ",{'name':'nowhere'},{'name':'" + name + "','id':'','lat':1,'lon':2.5}]").replace('\'', '"'));
+        check(stops.size() == 3 && "Centraal Station, Utrecht, NL".equals(stops.get(0).full()) && "nl_1".equals(stops.get(0).id)
+                && "Den Haag, NL".equals(stops.get(1).town) && name.equals(stops.get(2).full()), "stops with their town, each once");
+        check(Trip.Stop.unpack(stops.get(0).pack()).same(stops.get(0)) && Trip.Stop.unpack(null) == null
+                && Trip.Stop.unpack("a\nb") == null && Trip.Stop.unpack("a\nb\nc\nd\ne") == null, "a stop is kept and read back");
+
+        Transport.Ride planned = ride("300", "11:40", 0, "12:00", false);
+        planned.live = false;
+        check("3 11:40 bus 300 arrives 12:00, no live time|".equals(show(Transport.bus(java.util.Arrays.asList(planned), at("11:30")))),
+                "a standard bus without live time");
+        java.util.List<Trip> std = Transport.trips(java.util.Arrays.asList(ride("300", "11:40", 2, "12:00", false)),
+                java.util.Arrays.asList(ride("", "12:03", 0, "12:20", false), ride("", "12:08", 0, "12:25", false)), at("11:30"));
+        check(std.get(0).heading().equals("11:42 \u2192 12:25, 43 min, 1 change"), "standard route in full: " + std.get(0).heading());
     }
 
     private static String pages(float room, float... widths) {

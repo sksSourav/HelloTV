@@ -24,11 +24,13 @@ feed; any other topic is looked up in Google News.
 **Markets bar:** as many whole items as fit, then the next ones. Press OK and type what you want to follow, for example
 `EUR = INR, NIFTY 50, Apple`. Rises show in green with ▲, falls in red with ▼.
 
-**Left and right edge:** the next buses from Amstelveen Busstation. Right: to Amsterdam Bijlmer ArenA. Left: to
-Utrecht, with the first train that each bus can catch at Bijlmer. Green is on time, yellow is late or a missed
-connection, red is cancelled; the next one then moves up. Bus times need nothing. Train times need your own free key
-from [apiportal.ns.nl](https://apiportal.ns.nl): press OK on the left box and type it (the text field of Hello Remote
-is the easy way).
+**Left and right edge:** two travel boxes with the next departures. At first they go from Amstelveen Busstation to
+Utrecht Centraal (bus, then the first train it can catch at Bijlmer) and to Amsterdam Bijlmer ArenA. Green is on time,
+yellow is late or a missed connection, red is cancelled, white means that only the timetable is known. OK on a box
+chooses another From and To, swaps them, goes back to the standard route, or shows the next trips in full. Bus times
+come from OVapi and need nothing. Train times need your own free key from [apiportal.ns.nl](https://apiportal.ns.nl),
+typed in the same window. Routes that you choose yourself come from [Transitous](https://transitous.org/sources);
+this source is not switched on yet (`ALLOWED` in `Transitous.java`).
 
 **Middle:** up to six pinned apps. Long-press an app in the Apps grid to pin or unpin it.
 

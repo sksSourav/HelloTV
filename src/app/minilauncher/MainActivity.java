@@ -53,6 +53,13 @@ public class MainActivity extends Activity {
     private static final long TRAVEL_MS = 60 * 1000;
     /** Without news from the bus or train service for this long, the last times are no longer shown. */
     private static final long TRAVEL_OLD_MS = 5 * 60 * 1000;
+    private static final long OWN_MS = 5 * 60 * 1000, OWN_OLD_MS = 12 * 60 * 1000;
+    /** From and To of each box until the user chooses others. */
+    private static final Trip.Stop BUSSTATION = new Trip.Stop("Amstelveen Busstation", "Amstelveen, NL", "", 52.30202, 4.858123);
+    private static final Trip.Stop[][] STANDARD = {
+            {BUSSTATION, new Trip.Stop("Utrecht Centraal", "Utrecht, NL", "", 52.0894, 5.1101)},
+            {BUSSTATION, new Trip.Stop("Amsterdam Bijlmer ArenA", "Amsterdam, NL", "", 52.311428, 4.947374)},
+    };
     private static final long FEEDS_MS = 15 * 60 * 1000;
     private static final long NEWS_MS = 30 * 60 * 1000;
     /** When a side-box or news download failed, try again after this long. */
@@ -106,6 +113,13 @@ public class MainActivity extends Activity {
     private final TextView[] travelNotes = new TextView[2];
     private List<Transport.Ride> buses, trains;
     private long busesAt, trainsAt, lastTravel;
+    /** The boxes for which the user chose a route. One at a time and seldom: the planner is run by volunteers. */
+    private TripSource planner;
+    private final List<List<Trip>> own = new ArrayList<List<Trip>>(java.util.Arrays.asList((List<Trip>) null, null));
+    private final long[] ownAt = new long[2], ownAsked = new long[2];
+    private final int[] ownTurn = new int[2]; // goes up with every other route, so a late answer for the old one is dropped
+    private final String[] ownWhy = {"loading...", "loading..."};
+    private final TextView[] travelTitles = new TextView[2];
     private boolean badKey;
     private LinearLayout appsBtn, gearBtn, pinRow;
     private MonthView monthL, monthC, monthR;
@@ -150,6 +164,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         prefs = new Prefs(this);
+        planner = new Transitous(this);
         getWindow().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
         setContentView(build());
         appsBtn.requestFocus();
@@ -649,10 +664,9 @@ public class MainActivity extends Activity {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(9), dp(5), dp(7), dp(6));
-        TextView title = line(10, Ui.DIM);
-        title.setLetterSpacing(0.08f);
-        title.setText(which == 0 ? "TO UTRECHT" : "TO BIJLMER");
-        box.addView(title);
+        travelTitles[which] = line(10, Ui.DIM);
+        box.addView(travelTitles[which]);
+        showRoute(which);
         for (int i = 0; i < Transport.ROWS * 2; i++) {
             TextView t = line(i % 2 == 0 ? 13 : 12, i % 2 == 0 ? Ui.TEXT : Ui.DIM);
             t.setIncludeFontPadding(false);
@@ -668,11 +682,99 @@ public class MainActivity extends Activity {
         selectable(box, Tab.FREE, new Runnable() {
             @Override
             public void run() {
-                if (which == 0) typeNsKey();
-                else lastTravel = 0; // look again now
+                editTravel(which);
             }
         });
         return box;
+    }
+
+    private boolean ownRoute(int which) {
+        return prefs.travelStop(which, true) != null && prefs.travelStop(which, false) != null;
+    }
+
+    private Trip.Stop stop(int which, boolean from) {
+        return ownRoute(which) ? prefs.travelStop(which, from) : STANDARD[which][from ? 0 : 1];
+    }
+
+    private void showRoute(int which) {
+        travelTitles[which].setText(stop(which, true).name + " \u2192 " + stop(which, false).name);
+    }
+
+    private void editTravel(final int which) {
+        TravelEdit.open(this, planner, STANDARD[which], stop(which, true), stop(which, false), false, new TravelEdit.Host() {
+            @Override
+            public void onRoute(Trip.Stop from, Trip.Stop to) {
+                prefs.setTravel(which, from, to);
+                ownTurn[which]++;
+                own.set(which, null);
+                ownAsked[which] = 0;
+                ownWhy[which] = "loading...";
+                lastTravel = 0;
+                showRoute(which);
+                showTravel();
+            }
+
+            @Override
+            public void onDetails() {
+                boolean mine = ownRoute(which);
+                long now = System.currentTimeMillis();
+                List<Trip> trips = mine ? ownTrips(which) : freshBuses() == null ? null
+                        : Transport.trips(freshBuses(), which == 0 ? freshTrains() : null, now);
+                String note = trips == null ? "Times: " + (mine ? ownWhy[which] : "no live times now")
+                        : trips.isEmpty() ? "No trips found"
+                        : !mine && which == 0 && freshTrains() == null ? "Buses only. " + trainNote() : "";
+                TravelEdit.details(MainActivity.this, stop(which, true).full() + " \u2192 " + stop(which, false).full(),
+                        trips == null ? new ArrayList<Trip>() : mine ? Trip.upcoming(trips, now) : trips, note,
+                        mine ? planner.credit() : "Bus times from OVapi" + (which == 0 ? ", train times from NS" : ""));
+            }
+
+            @Override
+            public Runnable key() {
+                return which != 0 ? null : new Runnable() {
+                    @Override
+                    public void run() {
+                        typeNsKey();
+                    }
+                };
+            }
+        });
+    }
+
+    /** What the planner said last, unless that is too long ago. */
+    private List<Trip> ownTrips(int which) {
+        return SystemClock.elapsedRealtime() - ownAt[which] < OWN_OLD_MS ? own.get(which) : null;
+    }
+
+    private List<Transport.Ride> freshBuses() {
+        return buses != null && SystemClock.elapsedRealtime() - busesAt < TRAVEL_OLD_MS ? buses : null;
+    }
+
+    private List<Transport.Ride> freshTrains() {
+        return trains != null && SystemClock.elapsedRealtime() - trainsAt < TRAVEL_OLD_MS ? trains : null;
+    }
+
+    private String trainNote() {
+        return prefs.nsKey().length() == 0 ? "Train times: press OK" : badKey ? "NS refused the key: press OK" : "No train times now";
+    }
+
+    /** Asks for the route that the user chose, at most every five minutes, also when it failed. */
+    private void loadOwnIfDue(final int which) {
+        long now = SystemClock.elapsedRealtime();
+        if (ownAsked[which] != 0 && now - ownAsked[which] < OWN_MS) return;
+        ownAsked[which] = now;
+        final int turn = ownTurn[which];
+        planner.trips(stop(which, true), stop(which, false), new TripSource.Found<Trip>() {
+            @Override
+            public void onFound(List<Trip> found, String why) {
+                if (destroyed || turn != ownTurn[which]) return;
+                ownWhy[which] = why;
+                if (found != null) {
+                    own.set(which, found);
+                    ownAt[which] = SystemClock.elapsedRealtime();
+                }
+                showTravel();
+            }
+        });
     }
 
     private void typeNsKey() {
@@ -690,10 +792,12 @@ public class MainActivity extends Activity {
     }
 
     private void loadTravelIfDue() {
+        for (int i = 0; i < 2; i++) if (ownRoute(i)) loadOwnIfDue(i);
+        if (ownRoute(0) && ownRoute(1)) return;
         long now = SystemClock.elapsedRealtime();
         if (lastTravel != 0 && now - lastTravel < TRAVEL_MS) return;
         lastTravel = now;
-        TransportFeed.fetch(prefs.nsKey(), new TransportFeed.Listener() {
+        TransportFeed.fetch(ownRoute(0) ? "" : prefs.nsKey(), new TransportFeed.Listener() {
             @Override
             public void onBuses(List<Transport.Ride> found) {
                 if (destroyed) return;
@@ -721,21 +825,25 @@ public class MainActivity extends Activity {
 
     /** Redraws both boxes from the last downloads, so buses that have left disappear. */
     private void showTravel() {
-        if (busesAt == 0) return; // still loading
-        long now = SystemClock.elapsedRealtime();
-        List<Transport.Ride> b = buses != null && now - busesAt < TRAVEL_OLD_MS ? buses : null;
-        List<Transport.Ride> t = trains != null && now - trainsAt < TRAVEL_OLD_MS ? trains : null;
         long clock = System.currentTimeMillis();
-        showRows(0, b == null ? null : Transport.busAndTrain(b, t, clock),
-                t != null ? null : prefs.nsKey().length() == 0 ? "Train times: press OK"
-                        : badKey ? "NS refused the key: press OK" : "No train times now");
-        showRows(1, b == null ? null : Transport.bus(b, clock), null);
+        for (int i = 0; i < 2; i++) {
+            if (ownRoute(i)) {
+                List<Trip> t = ownTrips(i);
+                List<Transport.Row> rows = t == null ? null : Trip.rows(t, clock);
+                showRows(i, rows, t == null ? ownWhy[i] : rows.isEmpty() ? "no trips found" : null);
+            } else if (busesAt == 0) {
+                showRows(i, null, "loading...");
+            } else {
+                List<Transport.Ride> b = freshBuses(), t = freshTrains();
+                List<Transport.Row> rows = b == null ? null : i == 0 ? Transport.busAndTrain(b, t, clock) : Transport.bus(b, clock);
+                showRows(i, rows, b == null ? "no live times now" : rows.isEmpty() ? "no buses soon"
+                        : i == 0 && t == null ? trainNote() : null);
+            }
+        }
     }
 
     /** note: an extra line under the rows, or null. */
     private void showRows(int which, List<Transport.Row> rows, String note) {
-        if (rows == null) note = "no live times now";
-        else if (rows.isEmpty()) note = "no buses soon";
         travelNotes[which].setVisibility(note != null ? View.VISIBLE : View.GONE);
         travelNotes[which].setText(note);
         for (int i = 0; i < Transport.ROWS; i++) {
@@ -745,7 +853,7 @@ public class MainActivity extends Activity {
             d.setVisibility(used ? View.VISIBLE : View.GONE);
             if (!used) continue;
             Transport.Row r = rows.get(i);
-            int color = r.state == Transport.CANCELLED ? Ui.RED : r.state == Transport.LATE ? Ui.AMBER : Ui.GREEN;
+            int color = TravelEdit.color(r.state);
             SpannableStringBuilder s = new SpannableStringBuilder(r.time + "  " + r.line);
             s.setSpan(new ForegroundColorSpan(color), 0, r.time.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             if (r.state == Transport.CANCELLED) {

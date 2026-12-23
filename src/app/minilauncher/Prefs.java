@@ -103,6 +103,27 @@ final class Prefs {
     int margin() { return sp.getInt("margin", 5); }
     void setMargin(int percent) { sp.edit().putInt("margin", percent).apply(); }
 
+    /** One end of a travel box (0 left, 1 right) that the user chose, or null for the standard route. */
+    Trip.Stop travelStop(int box, boolean from) { return Trip.Stop.unpack(sp.getString((from ? "from" : "to") + box, null)); }
+    /** Null for both: back to the standard route. */
+    void setTravel(int box, Trip.Stop from, Trip.Stop to) {
+        SharedPreferences.Editor e = sp.edit();
+        if (from == null || to == null) e.remove("from" + box).remove("to" + box);
+        else e.putString("from" + box, from.pack()).putString("to" + box, to.pack());
+        e.apply();
+    }
+
+    /** Counts a request to the trip planner. False when today's are used up; then it must not be sent. */
+    boolean countTravelRequest(int max) {
+        synchronized (Prefs.class) {
+            long day = System.currentTimeMillis() / 86400000L;
+            int used = sp.getLong("travelDay", 0) == day ? sp.getInt("travelUsed", 0) : 0;
+            if (used >= max) return false;
+            sp.edit().putLong("travelDay", day).putInt("travelUsed", used + 1).apply();
+            return true;
+        }
+    }
+
     /** Faint photo behind the Home screen. */
     boolean wallpaperOn() { return sp.getBoolean("wallpaper", true); }
     void setWallpaperOn(boolean on) { sp.edit().putBoolean("wallpaper", on).apply(); }
