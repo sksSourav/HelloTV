@@ -29,4 +29,3 @@
    Publishing commercially, or at scale, needs a licensed market-data source. Check the terms of each public source before release.
    The wallpaper (picsum.photos) and news headlines also need a licence check before publication. Google News feeds are for
    personal, non-commercial use only, so typed topics need another source in a store version.
-9. **Commit.** Nothing is committed yet. Review the diff and commit when ready.

@@ -2,6 +2,7 @@
 
 A quiet Home screen for Android TV, styled like Hello Remote. It was built for the Xiaomi Mi TV Stick
 (Android 11) and works on other Android TV devices and screen sizes. The Android package is `app.minilauncher`.
+This is version 1.7, with the [MIT License](LICENSE).
 
 ## What it shows
 
@@ -26,13 +27,16 @@ feed; any other topic is looked up in Google News.
 `EUR = INR, NIFTY 50, Apple`. Rises show in green with ▲, falls in red with ▼.
 
 **Left and right edge:** two travel boxes with the next departures. At first they go from Amstelveen Busstation to
-Utrecht Centraal (bus and train) and to Amsterdam Bijlmer ArenA. Green is on time,
-yellow is late or a missed connection, red is cancelled, white means that only the timetable is known. OK on a box
-chooses another From and To, swaps them, goes back to the standard route, or shows the next trips in full. No key
-is needed. The buses to Bijlmer come from OVapi, every minute. The trips to Utrecht and the routes that you choose
-yourself come from [Transitous](https://transitous.org/sources), a free planner run by volunteers: at most every five
-minutes for each box, only while Home is on the screen, and never more than 600 requests a day. Without an answer from
-it, the Utrecht box shows the buses.
+Utrecht Centraal (bus and train) and to Amsterdam Bijlmer ArenA. Green is on time, yellow is late or a missed
+connection, red is cancelled, white means that only the timetable is known. OK on a box chooses another From and To,
+swaps them, goes back to the standard route, or shows the next trips in full. No key is needed.
+
+- The buses to Bijlmer come from [OVapi](https://github.com/koch-t/KV78Turbo-OVAPI), every minute.
+- The trips to Utrecht and the routes that you choose yourself come from [Transitous](https://transitous.org), a free
+  planner run by volunteers; see [its sources](https://transitous.org/sources). Hello TV asks at most every five
+  minutes for each box, only while Home is on the screen, and never more than 600 times a day. Without an answer, the
+  Utrecht box shows the buses.
+- If you change this app, put your own contact in `CONTACT` in `Transitous.java`, as Transitous asks.
 
 **Middle:** up to six pinned apps. Long-press an app in the Apps grid to pin or unpin it.
 
@@ -44,9 +48,9 @@ Press Left or Right on the remote to move through the months. The blue outline m
 **Screen margin:** many TVs cut off the edges of the picture. Hello TV keeps 5% free on every side. If something is
 still hidden, or the space is too wide, change it in Settings > Screen margin (0 to 8%).
 
-**Over other apps:** at the top left VPN (green when connected, yellow when not) and the time of the main clock, the radio
-icons for a moment when the remote is used, and a large mute sign in the middle while the sound is off. There is no box behind them, only a thin dark edge around the letters
-and icons.
+**Over other apps:** at the top left VPN (green when connected, yellow when not) and the time of the main clock, the
+radio icons for a moment when the remote is used, and a large mute sign in the middle while the sound is off. There is
+no box behind them, only a thin dark edge around the letters and icons.
 
 **With Hello Remote 1.7 or newer:** the TV stick cannot see infrared, so Hello Remote tells it over Bluetooth when it
 used infrared or Wi-Fi, and when it muted the TV (keys F5 to F8). For this, turn on Hello TV once under
@@ -84,7 +88,7 @@ every new upload.
 
     ./test.sh
 
-These run plain-Java checks for the weather labels, the place lists and the weather text. They need only a JDK.
+These run plain-Java checks for the weather, the place lists, the pages of the bars, and the travel times. They need only a JDK.
 
 ## Install on an Android TV
 
