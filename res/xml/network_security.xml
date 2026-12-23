@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Everything uses HTTPS. The one exception is OVapi (public bus times), which only answers over plain HTTP. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">v0.ovapi.nl</domain>
+    </domain-config>
+</network-security-config>

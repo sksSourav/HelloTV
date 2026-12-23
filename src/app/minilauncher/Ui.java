@@ -2,6 +2,7 @@ package app.minilauncher;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 
@@ -15,22 +16,14 @@ final class Ui {
     /** Hello Remote's blue: marks the focused item. */
     static final int ACCENT = 0xFF3D8BFF;
 
+    /** The boxes that hang from the top edge, the same on Home and over other apps. */
+    static final int SIDE_DP = 24, BUTTON_W_DP = 36, BUTTON_H_DP = 32, BUTTON_GAP_DP = 5, TAB_RADIUS_DP = 10;
+    static final float BUTTON_SP = 10;
+
     private Ui() {}
 
     static int dp(Context c, float v) {
         return Math.round(v * c.getResources().getDisplayMetrics().density);
-    }
-
-    /**
-     * A round dark key with a thin rim, as on Hello Remote. The focused key gets a blue rim.
-     */
-    static GradientDrawable key(Context c, boolean focused) {
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[] {0xFF1C1C20, 0xFF0B0B0E});
-        g.setShape(GradientDrawable.RECTANGLE);
-        g.setCornerRadius(dp(c, 999));
-        g.setStroke(dp(c, focused ? 3 : 2), focused ? ACCENT : 0xFF2C2C33);
-        return g;
     }
 
     /** Rounded outline; when focused it gets a blue ring and a faint blue fill. */
@@ -42,16 +35,7 @@ final class Ui {
         return g;
     }
 
-    /** The border of the clocks and the calendar: a thin rounded outline, blue when focused. */
-    static GradientDrawable box(Context c, boolean focused) {
-        GradientDrawable g = new GradientDrawable();
-        g.setCornerRadius(dp(c, 10));
-        g.setColor(focused ? 0x333D8BFF : Color.TRANSPARENT);
-        g.setStroke(dp(c, focused ? 3 : 1), focused ? ACCENT : 0x55FFFFFF);
-        return g;
-    }
-
-    static void setBg(View v, GradientDrawable g) {
+    static void setBg(View v, Drawable g) {
         v.setBackground(g);
     }
 }

@@ -22,15 +22,33 @@ final class Net {
 
     private Net() {}
 
-    /** Opens a GET request. Throws IOException for any response other than 200. The caller disconnects. */
+    /** A reply other than 200. */
+    static final class HttpError extends IOException {
+        final int code;
+
+        HttpError(int code, String address) {
+            super("HTTP " + code + " for " + address);
+            this.code = code;
+        }
+    }
+
+    /** Opens a GET request. Throws HttpError for any response other than 200. The caller disconnects. */
     static HttpURLConnection open(String address) throws IOException {
+        return open(address, null, null);
+    }
+
+    private static HttpURLConnection open(String address, String header, String value) throws IOException {
         HttpURLConnection con = (HttpURLConnection) new URL(address).openConnection();
+        if (header != null) {
+            con.setRequestProperty(header, value);
+            con.setInstanceFollowRedirects(false); // the key goes to this address only
+        }
         con.setConnectTimeout(10000);
         con.setReadTimeout(15000);
         int code = con.getResponseCode();
         if (code != HttpURLConnection.HTTP_OK) {
             con.disconnect();
-            throw new IOException("HTTP " + code + " for " + address);
+            throw new HttpError(code, address);
         }
         return con;
     }
@@ -40,7 +58,12 @@ final class Net {
 
     /** The whole body as UTF-8 text, at most MAX_TEXT_BYTES. Throws IOException if it is larger. */
     static String readText(String address) throws IOException {
-        HttpURLConnection con = open(address);
+        return readText(address, null, null);
+    }
+
+    /** The same, with one request header. */
+    static String readText(String address, String header, String value) throws IOException {
+        HttpURLConnection con = open(address, header, value);
         try {
             long declared = con.getContentLengthLong();
             if (declared > MAX_TEXT_BYTES) throw new IOException("Response too large: " + address);

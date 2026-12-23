@@ -1,10 +1,6 @@
 package app.minilauncher;
 
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.content.DialogInterface;
-import android.text.InputType;
-import android.widget.EditText;
 import android.app.ActivityManager;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
@@ -69,8 +65,15 @@ public class SettingsActivity extends Activity {
     }
 
     @Override
+    protected void onPause() {
+        Overlay.show(this, true);
+        super.onPause();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
+        Overlay.show(this, false);
         rebuild(); // permissions and the default launcher can change while this screen is open
     }
 
@@ -86,6 +89,7 @@ public class SettingsActivity extends Activity {
         firstRow = null;
 
         section("Launcher");
+        addRow("Clocks, weather, news, markets and travel", "Change these on Home: go to a box and press OK", "", null);
         boolean home = isDefaultHome();
         addRow("Default launcher", home
                         ? "Hello TV is the Home screen. Press OK to stop other launchers in the background"
@@ -116,8 +120,8 @@ public class SettingsActivity extends Activity {
                     }
                 });
         boolean overlay = overlayGranted();
-        addRow("VPN over other apps", overlay
-                        ? "Small VPN status shown over movies and other apps"
+        addRow("Show over other apps", overlay
+                        ? "VPN, both clocks, a mute sign, and the radio icons when the remote is used"
                         : "Needs permission to display over other apps. Press OK to allow it",
                 !overlay ? "SETUP" : prefs.overlayOn() ? "ON" : "OFF", new Runnable() {
                     @Override
@@ -139,59 +143,6 @@ public class SettingsActivity extends Activity {
                         rebuild();
                     }
                 });
-
-        section("Clocks");
-        for (int slot = 0; slot < 2; slot++) {
-            final int clockSlot = slot;
-            addRow(slot == 0 ? "Left clock" : "Right clock",
-                    "OK picks a place from the list, or types a country or city. Shows the time there beside the calendar",
-                    prefs.clockLabel(slot), new Runnable() {
-                        @Override
-                        public void run() {
-                            pickPlace(true, clockSlot);
-                        }
-                    });
-        }
-
-        section("Weather");
-        final String[] tileNames = {"Weather, top left", "Weather, bottom left",
-                "Weather, top right", "Weather, bottom right"};
-        for (int slot = 0; slot < Places.WEATHER_SLOTS; slot++) {
-            final int tile = slot;
-            addRow(tileNames[slot], "OK picks a city from the list, or types a country or city. Temperature and sky from Open-Meteo",
-                    prefs.weatherLabel(slot), new Runnable() {
-                        @Override
-                        public void run() {
-                            pickPlace(false, tile);
-                        }
-                    });
-        }
-
-        section("News bar");
-        for (int src = 0; src < News.NAMES.length; src++) {
-            final int source = src;
-            addRow("News: " + News.NAMES[src], "Headlines from this source in the news bar",
-                    prefs.newsOn(src) ? "ON" : "OFF", new Runnable() {
-                        @Override
-                        public void run() {
-                            prefs.setNewsOn(source, !prefs.newsOn(source));
-                            rebuild();
-                        }
-                    });
-        }
-
-        section("Markets bar");
-        for (int item = 0; item < Markets.LABEL.length; item++) {
-            final int market = item;
-            addRow(Markets.LABEL[item], "Price and change since the last close, under the news",
-                    prefs.marketOn(item) ? "ON" : "OFF", new Runnable() {
-                        @Override
-                        public void run() {
-                            prefs.setMarketOn(market, !prefs.marketOn(market));
-                            rebuild();
-                        }
-                    });
-        }
 
         section("VPN");
         String tunnel = prefs.tunnel();
@@ -258,80 +209,6 @@ public class SettingsActivity extends Activity {
             if (keep.equals(c.getTag())) focus = c;
         }
         if (focus != null) focus.requestFocus();
-    }
-
-    /** The preset list for a clock or weather row, with a last item to type a place instead. */
-    private void pickPlace(final boolean clock, final int slot) {
-        final String[] presets = clock ? Places.CLOCK_LABEL : Places.WEATHER_LABEL;
-        String[] items = new String[presets.length + 1];
-        System.arraycopy(presets, 0, items, 0, presets.length);
-        items[presets.length] = "Type a country or city";
-        new AlertDialog.Builder(this)
-                .setTitle(clock ? "Clock place" : "Weather place")
-                .setItems(items, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int which) {
-                        if (which == presets.length) {
-                            askPlace(clock, slot);
-                            return;
-                        }
-                        if (clock) {
-                            prefs.setClockPlace(slot, which);
-                        } else {
-                            prefs.setWeatherPlace(slot, which);
-                        }
-                        rebuild();
-                    }
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
-    }
-
-    /** Types a country or city. Open-Meteo finds it; the clock uses its time zone. */
-    private void askPlace(final boolean clock, int slot) {
-        final EditText input = new EditText(this);
-        input.setSingleLine(true);
-        input.setTextColor(Ui.TEXT);
-        input.setInputType(InputType.TYPE_CLASS_TEXT);
-        input.setHint("for example Germany or Mumbai");
-        final int target = slot;
-        new AlertDialog.Builder(this)
-                .setTitle(clock ? "Type a country or city for the clock" : "Type a country or city for the weather")
-                .setView(input)
-                .setPositiveButton("Find", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int which) {
-                        final String query = input.getText().toString().trim();
-                        if (query.length() == 0) return;
-                        Geo.find(query, new Geo.Callback() {
-                            @Override
-                            public void onFound(String name, double lat, double lon, String zone) {
-                                if (isFinishing()) return;
-                                if (clock) {
-                                    if (zone.length() == 0) {
-                                        Toast.makeText(SettingsActivity.this,
-                                                "No time zone for " + query + ". Try a country name", Toast.LENGTH_LONG).show();
-                                        return;
-                                    }
-                                    prefs.setClockTyped(target, name.toUpperCase(java.util.Locale.ROOT), zone);
-                                } else {
-                                    prefs.setWeatherTyped(target, name.toUpperCase(java.util.Locale.ROOT), lat, lon);
-                                }
-                                Toast.makeText(SettingsActivity.this, "Set to " + name, Toast.LENGTH_SHORT).show();
-                                rebuild();
-                            }
-
-                            @Override
-                            public void onNotFound() {
-                                if (isFinishing()) return;
-                                Toast.makeText(SettingsActivity.this,
-                                        "Not found: " + query + ". Try another name", Toast.LENGTH_LONG).show();
-                            }
-                        });
-                    }
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
     }
 
     private void section(String name) {

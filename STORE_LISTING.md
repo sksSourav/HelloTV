@@ -13,12 +13,13 @@ Hello TV is a calm Home screen for Android TV and Google TV devices. It shows wh
 without the clutter of a store front.
 
 - Two clocks with the places you choose, and four weather boxes beside them.
-- A news bar with headlines from BBC News, Times of India and DutchNews.nl. Choose which sources to show.
-- A markets bar with EUR and USD rates in INR, and indices and gold you choose. Rises show in green, falls in red.
+- A news bar with headlines for the topics you type.
+- A markets bar with the currencies, indices and shares you type. Rises show in green, falls in red.
+- The next buses and trains from Amstelveen to Utrecht and Amsterdam Bijlmer, with delays.
 - Three months of calendar, with today circled.
 - Pinned apps in the middle of the screen. Pin the apps you use most from the app grid.
 - Changing background photo, which you can turn off.
-- A VPN status box on Home, and a small status box over other apps while you watch.
+- A VPN status box on Home, and VPN, clocks and a mute sign over other apps while you watch.
 - Adjusts to any TV size, from 720p sticks to 4K panels.
 
 Hello TV has no accounts, no ads and no tracking. It only connects to the public services it needs for weather,
@@ -35,11 +36,11 @@ Privacy policy URL: ______________________ (host PRIVACY.md publicly and paste i
 ## Data safety form (answers)
 - Does the app collect or share user data? No.
 - Data collected: none. The app stores settings on the device only.
-- Data in transit: yes, the app connects over HTTPS to weather, rate, news and photo services. No personal data is sent.
+- Data in transit: yes, the app connects over HTTPS to weather, rate, news, train and photo services, and over HTTP to a public bus time service. No personal data is sent.
 - Can users request deletion? Uninstalling the app removes its stored settings.
 
 ## Permissions to explain
-- Display over other apps: shows the VPN status box over other apps. The user turns it on in Settings.
+- Display over other apps: shows the VPN box, clocks, radio icons and mute sign over other apps. The user turns it on in Settings.
 - Kill background processes: used only by the Default launcher option in Settings.
 - Control WireGuard: works only when the WireGuard app is installed and grants it.
 - Internet and network state: weather, rates, news, markets, photos, and speed readings.

@@ -134,12 +134,12 @@ public class AppsActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        VpnOverlay.show(this, false);
+        Overlay.show(this, false);
     }
 
     @Override
     protected void onPause() {
-        VpnOverlay.show(this, true);
+        Overlay.show(this, true);
         super.onPause();
     }
 

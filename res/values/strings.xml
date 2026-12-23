@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Hello TV</string>
-    <string name="key_service_desc">Lets the Hello Remote app open Netflix, YouTube, Prime Video and Apple TV with its app buttons, from any screen. Only the F9 to F12 keys are read. No screen content is read.</string>
+    <string name="key_service_desc">Lets the Hello Remote app open Netflix, YouTube, Prime Video and Apple TV from any screen, and lets Hello TV blink its radio icons and show a mute sign when the remote is used. It sees which keys are pressed on the remote, but does not store or send them. No screen content is read.</string>
 </resources>

@@ -12,15 +12,16 @@ import java.util.Calendar;
 import java.util.Locale;
 
 /**
- * One month in a rounded card. The offset is in months from this month (0 = now).
+ * One month in a black box that rises from the bottom edge of the screen. The offset is in months from this month (0 = now).
  * Today is circled when this card shows the current month.
  */
 final class MonthView extends View {
     private static final int WEEK_ROWS = 6;
-    private static final int BORDER_DIM = 0x55FFFFFF;
+    private static final int BORDER_DIM = 0xFF3A3A42;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG); // black
     private final Paint border = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF box = new RectF();
     private final float density;
@@ -56,9 +57,11 @@ final class MonthView extends View {
         boolean selected = centre && isSelected(); // only the middle card is ever selected
         float stroke = (selected ? 3 : centre ? 2 : 1) * density;
         border.setStrokeWidth(stroke);
-        border.setColor(selected ? Ui.ACCENT : centre ? Ui.TEXT : BORDER_DIM);
-        float radius = 28 * density;
-        box.set(stroke / 2, stroke / 2, w - stroke / 2, h - stroke / 2);
+        border.setColor(selected ? Ui.ACCENT : centre ? Ui.DIM : BORDER_DIM);
+        float radius = 16 * density;
+        // the bottom side is drawn below the view, so it cannot be seen
+        box.set(stroke / 2, stroke / 2, w - stroke / 2, h + radius + stroke);
+        cv.drawRoundRect(box, radius, radius, fill);
         cv.drawRoundRect(box, radius, radius, border);
 
         Calendar today = Calendar.getInstance();
@@ -69,7 +72,7 @@ final class MonthView extends View {
         int days = shown.getActualMaximum(Calendar.DAY_OF_MONTH);
         int todayNum = today.get(Calendar.DAY_OF_MONTH);
 
-        float pad = 14 * density;
+        float pad = 11 * density;
         float titleH = 30 * density;
         float headH = 18 * density;
         float gridTop = pad + titleH + headH;

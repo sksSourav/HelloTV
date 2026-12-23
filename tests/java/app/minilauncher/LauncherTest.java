@@ -30,7 +30,74 @@ public final class LauncherTest {
         check(Places.WEATHER_LABEL.length == Places.WEATHER_LAT.length
                 && Places.WEATHER_LABEL.length == Places.WEATHER_LON.length, "weather labels and coordinates match");
 
+        // The lists typed on Home
+        check("[World, Formula 1, India]".equals(Items.split(" World,, Formula  1 , world;India,").toString()), "typed list is cleaned");
+        check(Items.split("  ,, ").isEmpty(), "an empty list stays empty");
+        check("A, B".equals(Items.join(Items.split("A,B"))), "a list is joined with commas");
+        check("INR".equals(Items.currencies("eur = inr")[1]) && "USD".equals(Items.currencies("USD/EUR")[0]), "two currencies");
+        check(Items.currencies("NIFTY 50") == null && Items.currencies("S&P 500") == null, "an index is not a currency");
+
+        transport();
+
         System.out.println(checks + " checks, " + failures + " failed");
         if (failures > 0) System.exit(1);
+    }
+
+    private static Transport.Ride ride(String line, String dep, int late, String arr, boolean cancelled) {
+        Transport.Ride r = new Transport.Ride();
+        r.line = line;
+        r.plannedDep = at(dep);
+        r.dep = r.plannedDep + late * 60000L;
+        r.plannedArr = at(arr);
+        r.arr = r.plannedArr + late * 60000L;
+        r.cancelled = cancelled;
+        return r;
+    }
+
+    private static long at(String clock) {
+        return Transport.parse("2026-12-23T" + clock + ":00");
+    }
+
+    private static String show(java.util.List<Transport.Row> rows) {
+        StringBuilder sb = new StringBuilder();
+        for (Transport.Row r : rows) {
+            sb.append(r.state).append(' ').append(r.time).append(' ').append(r.line).append(' ').append(r.detail).append('|');
+        }
+        return sb.toString();
+    }
+
+    private static void transport() {
+        check(at("11:00") == Transport.parse("2026-12-23T11:00:00+0100"), "Dutch time without and with a zone");
+        check("11:00".equals(Transport.clock(at("11:00"))), "clock shows Dutch time");
+        check(Transport.parse("") == 0 && Transport.parse(null) == 0, "no time is 0");
+
+        java.util.List<Transport.Ride> buses = java.util.Arrays.asList(
+                ride("356", "12:10", 0, "12:32", false),
+                ride("300", "11:40", 0, "12:00", false),
+                ride("300", "11:58", 4, "12:18", false),
+                ride("300", "11:50", 0, "12:10", true),
+                ride("171", "12:20", 0, "12:45", false));
+        check("2 11:50 bus 300 cancelled|1 11:58 +4 bus 300 arrives 12:22|0 12:10 bus 356 arrives 12:32|"
+                .equals(show(Transport.bus(buses, at("11:45")))), "buses in order, late and cancelled: "
+                + show(Transport.bus(buses, at("11:45"))));
+        check(show(Transport.bus(buses, at("11:51"))).startsWith("1 11:58"), "a cancelled bus goes when its time has passed");
+        check(show(Transport.bus(buses, at("12:01"))).startsWith("1 11:58"), "a late bus stays until it leaves");
+        check(Transport.bus(buses, at("13:00")).isEmpty(), "nothing left");
+
+        java.util.List<Transport.Ride> off = java.util.Arrays.asList(ride("300", "11:50", 0, "12:10", true),
+                ride("300", "11:52", 0, "12:10", true), ride("300", "11:54", 0, "12:10", true), buses.get(4));
+        check(show(Transport.bus(off, at("11:45"))).contains("0 12:20 bus 171"), "one that runs is always shown");
+
+        java.util.List<Transport.Ride> trains = java.util.Arrays.asList(
+                ride("", "12:03", 0, "12:20", false), // too soon after the 12:00 bus
+                ride("", "12:08", 0, "12:25", false),
+                ride("", "12:27", 0, "12:44", true),
+                ride("", "12:38", 2, "12:55", false));
+        String rows = show(Transport.busAndTrain(buses, trains, at("11:30")));
+        check(("0 11:40 bus 300 train 12:08 \u2192 12:25|2 11:50 bus 300 cancelled|"
+                + "1 11:58 +4 bus 300 12:27 cancelled, 12:38 +2 \u2192 12:57|").equals(rows), "bus and train: " + rows);
+        check(show(Transport.busAndTrain(buses, null, at("11:30"))).startsWith("0 11:40 bus 300 at Bijlmer 12:00|"), "without trains");
+        check(show(Transport.busAndTrain(buses, trains, at("12:05"))).contains("bus 171 train time not known yet"),
+                "a bus after the last known train");
     }
 }

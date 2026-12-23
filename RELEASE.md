@@ -3,7 +3,7 @@
 ## Done in the project
 - Ads and trackers blocker and Wi-Fi QR code removed (code, settings, permissions and docs).
 - Target API 36 (Play requires a recent target for new uploads). Minimum API 21. See `build.sh`.
-- Version: `VERSION_CODE=2`, `VERSION_NAME=1.1` in `build.sh`. Raise `VERSION_CODE` by one for every upload.
+- Version: `VERSION_CODE=4`, `VERSION_NAME=1.3` in `build.sh`. Raise `VERSION_CODE` by one for every upload.
 - Home is drawn at 960 x 540 dp and scaled to fit the screen (`FitLayout.java`). Checked on the TV at 1920x1080 (1:1),
   1280x720 at 320 dpi (scaled to 0.67) and 3840x2160 at 480 dpi (scaled to 1.33). The TV display was reset afterwards.
 - Privacy policy draft: `PRIVACY.md` (fill in the contact line and host it on a public URL).
@@ -27,5 +27,6 @@
    - `com.wireguard.android.permission.CONTROL_TUNNELS` (VPN): a permission owned by the WireGuard app. Declare the reason in the console or remove it.
 8. **Data sources.** The index and gold quotes use Yahoo's public chart endpoint, which is not an official licensed feed.
    Publishing commercially, or at scale, needs a licensed market-data source. Check the terms of each public source before release.
-   The wallpaper (picsum.photos) and news headlines also need a licence check before publication.
+   The wallpaper (picsum.photos) and news headlines also need a licence check before publication. Google News feeds are for
+   personal, non-commercial use only, so typed topics need another source in a store version.
 9. **Commit.** Nothing is committed yet. Review the diff and commit when ready.

@@ -68,13 +68,32 @@ final class Prefs {
         return Places.WEATHER_LON[weatherPlace(slot)];
     }
 
-    /** Whether a news source (index into News.NAMES) is shown in the news bar. */
-    boolean newsOn(int source) { return sp.getBoolean("news" + source, News.DEFAULT_ON[source]); }
-    void setNewsOn(int source, boolean on) { sp.edit().putBoolean("news" + source, on).apply(); }
+    /** What the user typed on Home for the news bar: topics with commas between them. */
+    String newsTopics() {
+        String typed = sp.getString("newsTopics", null);
+        if (typed != null) return typed;
+        // before 1.3 each source had its own switch in Settings
+        List<String> on = new ArrayList<String>();
+        for (int i = 0; i < News.NAMES.length; i++) {
+            if (sp.getBoolean("news" + i, News.DEFAULT_ON[i])) on.add(News.NAMES[i]);
+        }
+        return Items.join(on);
+    }
+    void setNewsTopics(String t) { sp.edit().putString("newsTopics", Items.join(Items.split(t))).apply(); }
 
-    /** Whether an item (index into Markets.LABEL) is shown on the markets bar under the news. */
-    boolean marketOn(int item) { return sp.getBoolean("mkt" + item, Markets.DEFAULT_ON[item]); }
-    void setMarketOn(int item, boolean on) { sp.edit().putBoolean("mkt" + item, on).apply(); }
+    /** What the user typed on Home for the markets bar, in the same way. */
+    String marketItems() {
+        String typed = sp.getString("marketItems", null);
+        if (typed != null) return typed;
+        List<String> on = new ArrayList<String>();
+        for (int i = 0; i < Markets.LABEL.length; i++) if (sp.getBoolean("mkt" + i, true)) on.add(Markets.LABEL[i]);
+        return Items.join(on);
+    }
+    void setMarketItems(String t) { sp.edit().putString("marketItems", Items.join(Items.split(t))).apply(); }
+
+    /** The user's own key for train times (NS travel information). Empty until typed on Home. */
+    String nsKey() { return sp.getString("nsKey", ""); }
+    void setNsKey(String k) { sp.edit().putString("nsKey", k.trim()).apply(); }
 
     /** Faint photo behind the Home screen. */
     boolean wallpaperOn() { return sp.getBoolean("wallpaper", true); }
@@ -84,14 +103,13 @@ final class Prefs {
     boolean speedBits() { return sp.getBoolean("bits", false); }
     void setSpeedBits(boolean on) { sp.edit().putBoolean("bits", on).apply(); }
 
-    /** VPN pill drawn over other apps. */
+    /** VPN, clocks, radio icons and the mute sign drawn over other apps. */
     boolean overlayOn() { return sp.getBoolean("overlay", true); }
     void setOverlayOn(boolean on) { sp.edit().putBoolean("overlay", on).apply(); }
 
-    /** Screen position of the VPN icon on Home (-1 until Home has been drawn once). */
-    void setVpnPos(int x, int y) { sp.edit().putInt("vpnX", x).putInt("vpnY", y).apply(); }
+    /** Where the VPN box starts on Home, from the left of the screen (-1 until Home has been drawn once). */
+    void setVpnX(int x) { sp.edit().putInt("vpnX", x).apply(); }
     int vpnX() { return sp.getInt("vpnX", -1); }
-    int vpnY() { return sp.getInt("vpnY", -1); }
 
     /** Flattened ComponentNames of the apps pinned to Home, in order. */
     List<String> pinned() {

@@ -41,6 +41,7 @@ final class RemoteLink {
             if (!(a.isSiteLocalAddress() || a.isLinkLocalAddress() || a.isLoopbackAddress())) return;
             sock.setSoTimeout(3000);
             String line = new BufferedReader(new InputStreamReader(sock.getInputStream())).readLine();
+            if (!a.isLoopbackAddress()) Radios.used(Radios.WIFI);
             String reply = handle(line);
             OutputStream o = sock.getOutputStream();
             o.write(("HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\nConnection: close\r\n\r\n" + reply + "\n").getBytes());

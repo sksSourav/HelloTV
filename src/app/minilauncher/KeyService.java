@@ -5,9 +5,10 @@ import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityEvent;
 
 /**
- * Optional accessibility service: catches F9-F12 from Hello Remote (Bluetooth) while ANY app is in front and opens
- * Netflix / YouTube / Prime Video / Apple TV. It reads no screen content. Enable it once in
- * Settings > Accessibility > Hello TV. It also hosts the Wi-Fi listener so apps can be started from the background.
+ * Optional accessibility service: sees the remote's keys while ANY app is in front, so the app buttons of Hello Remote
+ * work there and the radio icons and mute sign can react (see RemoteInput). It reads no screen content and keeps no
+ * record of keys. Enable it once in Settings > Accessibility > Hello TV. It also hosts the Wi-Fi listener so apps can
+ * be started from the background.
  */
 public class KeyService extends AccessibilityService {
     @Override protected void onServiceConnected() {
@@ -17,10 +18,7 @@ public class KeyService extends AccessibilityService {
     }
 
     @Override protected boolean onKeyEvent(KeyEvent e) {
-        String id = AppLink.idForKey(e.getKeyCode());
-        if (id == null) return false;
-        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) AppLink.open(this, id);
-        return true;
+        return RemoteInput.onKey(this, e);
     }
 
     @Override public void onAccessibilityEvent(AccessibilityEvent event) {}
