@@ -17,11 +17,11 @@ a city picks another place from a list, or lets you type a country or city.
 
 **Top right:** download and upload speed, your IP address, and RAM use.
 
-**News bar:** headlines scroll in a loop. Press OK and type your topics with commas between them, for example
+**News bar:** one whole headline after the other. Press OK and type your topics with commas between them, for example
 `World, India, Formula 1`. World, Top stories, India, Netherlands, Business, Tech and Sport have their own newspaper
 feed; any other topic is looked up in Google News.
 
-**Markets bar:** a slower loop under the news. Press OK and type what you want to follow, for example
+**Markets bar:** as many whole items as fit, then the next ones. Press OK and type what you want to follow, for example
 `EUR = INR, NIFTY 50, Apple`. Rises show in green with ▲, falls in red with ▼.
 
 **Left and right edge:** the next buses from Amstelveen Busstation. Right: to Amsterdam Bijlmer ArenA. Left: to

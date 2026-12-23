@@ -42,6 +42,7 @@ public class AppsActivity extends Activity {
     private final List<Entry> items = new ArrayList<Entry>();
     private GridView grid;
     private BaseAdapter adapter;
+    private int lines = 1, linesFor; // see lines()
 
     @Override
     protected void onCreate(Bundle b) {
@@ -104,6 +105,7 @@ public class AppsActivity extends Activity {
                 Entry e = items.get(i);
                 h.icon.setImageDrawable(e.icon);
                 h.label.setText(e.label);
+                h.label.setMinLines(lines(h.label));
                 return v;
             }
         };
@@ -124,11 +126,27 @@ public class AppsActivity extends Activity {
                         if (isFinishing()) return; // closed while the list was loading
                         items.clear();
                         items.addAll(found);
+                        linesFor = 0;
                         adapter.notifyDataSetChanged();
                     }
                 });
             }
         });
+    }
+
+    /** Lines that the longest name needs. All tiles take as many, because a grid wants rows of one height. */
+    private int lines(TextView label) {
+        int room = grid.getColumnWidth() - Ui.dp(this, 12);
+        if (room <= 0) return 1;
+        if (room != linesFor) {
+            linesFor = room;
+            lines = 1;
+            for (Entry e : items) {
+                lines = Math.max(lines, new android.text.StaticLayout(e.label, label.getPaint(), room,
+                        android.text.Layout.Alignment.ALIGN_NORMAL, 1, 0, true).getLineCount());
+            }
+        }
+        return lines;
     }
 
     @Override
@@ -160,8 +178,6 @@ public class AppsActivity extends Activity {
             label.setTextColor(Ui.TEXT);
             label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             label.setGravity(Gravity.CENTER);
-            label.setSingleLine(true);
-            label.setEllipsize(android.text.TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             lp.topMargin = Ui.dp(c, 8);

@@ -76,18 +76,19 @@ public class MainActivity extends Activity {
     private final TextView[] weatherViews = new TextView[Places.WEATHER_SLOTS];
     private final TextView[] weatherNames = new TextView[Places.WEATHER_SLOTS];
     private final Map<String, Markets.Quote> quotes = new HashMap<String, Markets.Quote>();
-    private TextView marketView;
-    private Ticker newsTicker, marketTicker;
+    private Pager newsBar, marketBar;
     private long lastMarkets;
     private long marketsWait = FEEDS_MS;
+    /** Doubles after every refusal: the quote service refuses for longer when it is asked too often. */
+    private long marketsRetry = FEED_RETRY_MS;
     private int marketsPending;
     private boolean marketsFailed;
+    private final List<String> marketsRefused = new ArrayList<String>();
     private String weatherKey = "", newsKey = "", marketKey = ""; // the choices the last downloads were for
     private long lastFeeds;
     private long feedsWait = FEEDS_MS;
     private int feedsPending; // downloads still running for the side boxes
     private boolean feedsFailed;
-    private TextView newsView;
     private long lastNews;
     private long newsWait = NEWS_MS;
     private int newsPending; // news downloads still running
@@ -95,6 +96,8 @@ public class MainActivity extends Activity {
     private final Map<String, String[]> news = new HashMap<String, String[]>();
     private Radios.Row radios;
     private final TextView[][] travelRows = new TextView[2][Transport.ROWS * 2]; // Utrecht, Bijlmer; two lines each
+    private final LinearLayout[] travelBoxes = new LinearLayout[2];
+    private LinearLayout middle;
     private final TextView[] travelNotes = new TextView[2];
     private List<Transport.Ride> buses, trains;
     private long busesAt, trainsAt, lastTravel;
@@ -171,8 +174,8 @@ public class MainActivity extends Activity {
         });
         applyClockFormat();
         applyPlaces();
-        newsTicker.start();
-        marketTicker.start();
+        newsBar.start();
+        marketBar.start();
         refreshChoices();
         refreshPins();
         showMonths();
@@ -198,8 +201,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         handler.removeCallbacks(tick);
-        newsTicker.stop();
-        marketTicker.stop();
+        newsBar.stop();
+        marketBar.stop();
         Radios.forget(radioUsed);
         Overlay.show(this, true);
         super.onPause();
@@ -253,12 +256,14 @@ public class MainActivity extends Activity {
         pinHint.setTextColor(Ui.DIM);
         pinHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         pinBox.addView(pinHint, wrap());
-        LinearLayout middle = new LinearLayout(this);
+        middle = new LinearLayout(this);
         middle.setOrientation(LinearLayout.HORIZONTAL);
         middle.setGravity(Gravity.CENTER_VERTICAL);
-        middle.addView(travelBox(0), new LinearLayout.LayoutParams(dp(TRAVEL_DP), LinearLayout.LayoutParams.WRAP_CONTENT));
+        travelBoxes[0] = travelBox(0);
+        travelBoxes[1] = travelBox(1);
+        middle.addView(travelBoxes[0], new LinearLayout.LayoutParams(dp(TRAVEL_DP), LinearLayout.LayoutParams.WRAP_CONTENT));
         middle.addView(pinBox, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
-        middle.addView(travelBox(1), new LinearLayout.LayoutParams(dp(TRAVEL_DP), LinearLayout.LayoutParams.WRAP_CONTENT));
+        middle.addView(travelBoxes[1], new LinearLayout.LayoutParams(dp(TRAVEL_DP), LinearLayout.LayoutParams.WRAP_CONTENT));
         root.addView(middle, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
@@ -335,8 +340,7 @@ public class MainActivity extends Activity {
         left.addView(radios, rlp);
         top.addView(left, topLp(Gravity.START));
 
-        LinearLayout clocks = new LinearLayout(this);
-        clocks.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout clocks = new SameHeight(this);
         for (int i = 0; i < 2; i++) {
             clockTimes[i] = clockText(38, Ui.TEXT, "UTC");
             clockDates[i] = clockText(12, Ui.DIM, "UTC");
@@ -344,7 +348,8 @@ public class MainActivity extends Activity {
         clocks.addView(weatherColumn(0, 1), new LinearLayout.LayoutParams(
                 dp(TOP_WEATHER_DP), LinearLayout.LayoutParams.MATCH_PARENT));
         for (int i = 0; i < 2; i++) {
-            LinearLayout.LayoutParams clp = wrap();
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT);
             clp.leftMargin = dp(CLOCK_GAP_DP);
             clocks.addView(clockBlock(i), clp);
         }
@@ -507,6 +512,10 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
     }
 
+    private LinearLayout.LayoutParams fullWidth() {
+        return new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+    }
+
     private TextClock clockText(float sp, int color, String zone) {
         TextClock c = new TextClock(this);
         c.setTimeZone(zone);
@@ -529,9 +538,7 @@ public class MainActivity extends Activity {
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         name.setLetterSpacing(0.1f);
         name.setGravity(Gravity.CENTER);
-        name.setSingleLine(true);
-        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        name.setMaxWidth(dp(CLOCK_MIN_DP));
+        name.setMaxWidth(dp(CLOCK_MIN_DP)); // a longer name takes more lines
         name.setMinWidth(dp(CLOCK_MIN_DP));
         col.setMinimumHeight(dp(86)); // the weather beside it needs this much, also with the smaller 12-hour time
         clockNames[slot] = name;
@@ -552,14 +559,16 @@ public class MainActivity extends Activity {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         Ui.setBg(col, new Tab(this, Tab.TOP, Ui.TAB_RADIUS_DP, false));
-        col.addView(weatherCell(upper), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        col.addView(weatherCell(upper), new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         View line = new View(this);
         line.setBackgroundColor(0xFF2C2C33);
         LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1));
         llp.leftMargin = dp(10);
         llp.rightMargin = dp(10);
         col.addView(line, llp);
-        col.addView(weatherCell(lower), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        col.addView(weatherCell(lower), new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         return col;
     }
 
@@ -593,13 +602,11 @@ public class MainActivity extends Activity {
         return cell;
     }
 
-    /** One line of text that ends in dots when it does not fit. */
+    /** Text that goes on in a next line when it does not fit. */
     private TextView line(float sp, int color) {
         TextView t = new TextView(this);
         t.setTextColor(color);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        t.setSingleLine(true);
-        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         return t;
     }
 
@@ -615,14 +622,14 @@ public class MainActivity extends Activity {
         title.setText(which == 0 ? "TO UTRECHT" : "TO BIJLMER");
         box.addView(title);
         for (int i = 0; i < Transport.ROWS * 2; i++) {
-            TextView t = line(i % 2 == 0 ? 13 : 9.5f, i % 2 == 0 ? Ui.TEXT : Ui.DIM);
+            TextView t = line(i % 2 == 0 ? 13 : 12, i % 2 == 0 ? Ui.TEXT : Ui.DIM);
             t.setIncludeFontPadding(false);
             t.setPadding(0, dp(i % 2 == 0 ? 4 : 1), 0, 0);
             t.setVisibility(View.GONE);
             travelRows[which][i] = t;
             box.addView(t);
         }
-        travelNotes[which] = line(11, Ui.TEXT);
+        travelNotes[which] = line(12, Ui.TEXT);
         travelNotes[which].setPadding(0, dp(3), 0, 0);
         travelNotes[which].setText("loading...");
         box.addView(travelNotes[which]);
@@ -717,6 +724,14 @@ public class MainActivity extends Activity {
             d.setText(r.detail);
             d.setTextColor(r.state == Transport.CANCELLED ? Ui.RED : Ui.DIM);
         }
+        // If long texts make the box too high, the last departures go; the others stay complete.
+        for (int i = Transport.ROWS - 1; i > 0 && middle.getHeight() > 0; i--) {
+            travelBoxes[which].measure(View.MeasureSpec.makeMeasureSpec(dp(TRAVEL_DP), View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            if (travelBoxes[which].getMeasuredHeight() <= middle.getHeight()) break;
+            travelRows[which][i * 2].setVisibility(View.GONE);
+            travelRows[which][i * 2 + 1].setVisibility(View.GONE);
+        }
     }
 
     // ---------------------------------------------------------------- choices
@@ -734,8 +749,8 @@ public class MainActivity extends Activity {
         for (int slot = 0; slot < Places.WEATHER_SLOTS; slot++) {
             weatherNames[slot].setText(prefs.weatherLabel(slot));
         }
-        newsTicker.setContent(newsLine());
-        marketTicker.setContent(marketsText());
+        newsBar.setItems(newsItems());
+        marketBar.setItems(marketItems());
     }
 
     private void applyClockFormat() {
@@ -782,8 +797,6 @@ public class MainActivity extends Activity {
         name.setText(Pins.label(pm, cn));
         name.setTextColor(Ui.TEXT);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, small ? 12 : 13);
-        name.setSingleLine(true);
-        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         name.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(dp(small ? 90 : 116), LinearLayout.LayoutParams.WRAP_CONTENT);
         nlp.topMargin = dp(6);
@@ -824,25 +837,10 @@ public class MainActivity extends Activity {
 
     // ---------------------------------------------------------------- wallpaper
 
-    /** A clipped window across the bar; the scrolling text sits inside it. */
-    private FrameLayout addWindow(LinearLayout bar, TextView text) {
-        FrameLayout window = new FrameLayout(this);
-        window.setClipChildren(true);
-        window.addView(text, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
-                        FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.START | Gravity.CENTER_VERTICAL));
-        bar.addView(window, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        return window;
-    }
-
-    /** Prices under the news: currencies, indices and gold. Scrolls like the news. */
+    /** Prices under the news: currencies, indices and gold. As many as fit, then the next ones. */
     private LinearLayout marketsRow() {
-        marketView = new Ticker.Line(this);
-        marketView.setText("loading...");
-        marketView.setTextColor(Ui.TEXT);
-        marketView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        marketView.setSingleLine(true);
-        marketView.setHorizontallyScrolling(true);
+        marketBar = new Pager(this);
+        marketBar.setText("loading...");
 
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
@@ -861,19 +859,14 @@ public class MainActivity extends Activity {
                         });
             }
         });
-        marketTicker = new Ticker(marketView, addWindow(bar, marketView), 22f); // slower, so the rates are easy to read
+        bar.addView(marketBar, fullWidth());
         return bar;
     }
 
-    /** One full-width bar of headlines that scrolls from right to left. */
+    /** One full-width bar that shows the headlines one after the other. */
     private LinearLayout newsRow() {
-        newsView = new Ticker.Line(this);
-        newsView.setText("loading news...");
-        newsView.setTextColor(Ui.TEXT);
-        newsView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        newsView.setSingleLine(true);
-        newsView.setHorizontallyScrolling(true);
-        newsView.setSingleLine(true);
+        newsBar = new Pager(this);
+        newsBar.setText("loading news...");
 
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
@@ -892,7 +885,7 @@ public class MainActivity extends Activity {
                         });
             }
         });
-        newsTicker = new Ticker(newsView, addWindow(bar, newsView), 45f);
+        bar.addView(newsBar, fullWidth());
         return bar;
     }
 
@@ -912,25 +905,21 @@ public class MainActivity extends Activity {
         }
         if (!prefs.marketItems().equals(marketKey)) {
             marketKey = prefs.marketItems();
+            marketsRefused.clear();
             lastMarkets = 0;
         }
     }
 
-    /**
-     * One line for the news bar: the headlines of each topic.
-     * Example: WORLD: ...   |   INDIA: ...
-     */
-    private String newsLine() {
+    /** For the news bar: the headlines of each topic, for example "WORLD: ...". */
+    private List<String> newsItems() {
+        List<String> out = new ArrayList<String>();
         List<String> topics = Items.split(prefs.newsTopics());
-        if (topics.isEmpty()) return "No news topics. Press OK here to type some";
-        StringBuilder sb = new StringBuilder();
         for (String topic : topics) {
             if (news.get(topic) == null) continue;
-            for (String h : news.get(topic)) {
-                sb.append(topic.toUpperCase(Locale.ROOT)).append(": ").append(h).append("   |   ");
-            }
+            for (String h : news.get(topic)) out.add(topic.toUpperCase(Locale.ROOT) + ": " + h);
         }
-        return sb.length() == 0 ? "loading news..." : sb.toString();
+        if (out.isEmpty()) out.add(topics.isEmpty() ? "No news topics. Press OK here to type some" : "loading news...");
+        return out;
     }
 
     private void loadNewsIfDue() {
@@ -947,7 +936,7 @@ public class MainActivity extends Activity {
                 if (destroyed) return;
                 // a failed refresh keeps the last headlines
                 if (ok || news.get(topic) == null) news.put(topic, headlines);
-                newsTicker.setContent(newsLine());
+                newsBar.setItems(newsItems());
                 if (!ok) newsFailed = true;
                 if (--newsPending == 0) newsWait = newsFailed ? FEED_RETRY_MS : NEWS_MS;
             }
@@ -977,13 +966,13 @@ public class MainActivity extends Activity {
     }
 
     /** Every market item, with its change in green when up and red when down. */
-    private CharSequence marketsText() {
+    private List<CharSequence> marketItems() {
         List<String> items = Items.split(prefs.marketItems());
-        if (items.isEmpty()) return "No markets. Press OK here to type some";
-        SpannableStringBuilder sb = new SpannableStringBuilder();
+        List<CharSequence> out = new ArrayList<CharSequence>();
+        if (items.isEmpty()) out.add("No markets. Press OK here to type some");
         for (String item : items) {
             Markets.Quote q = quotes.get(item);
-            if (sb.length() > 0) sb.append("   |   ");
+            SpannableStringBuilder sb = new SpannableStringBuilder();
             sb.append(q == null ? item.toUpperCase(Locale.ROOT) : q.label).append(' ');
             if (q == null) {
                 sb.append("loading...");
@@ -998,8 +987,9 @@ public class MainActivity extends Activity {
                 sb.setSpan(new ForegroundColorSpan(color), start, sb.length(),
                         android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
+            out.add(sb);
         }
-        return sb;
+        return out;
     }
 
     private void loadMarketsIfDue() {
@@ -1009,6 +999,10 @@ public class MainActivity extends Activity {
         marketsFailed = false;
         List<String> items = Items.split(prefs.marketItems());
         quotes.keySet().retainAll(items);
+        // after a refusal, ask only for what was refused: asking for all again brings the next refusal
+        if (!marketsRefused.isEmpty()) items.retainAll(marketsRefused);
+        if (items.isEmpty()) items = Items.split(prefs.marketItems());
+        marketsRefused.clear();
         marketsPending = items.size();
         if (items.isEmpty()) return;
         Markets.fetch(new Markets.Listener() {
@@ -1018,9 +1012,15 @@ public class MainActivity extends Activity {
                 boolean failed = q.state == Markets.Quote.FAILED;
                 // a failed refresh keeps the last good price instead of showing "unavailable"
                 if (!failed || quotes.get(item) == null) quotes.put(item, q);
-                marketTicker.setContent(marketsText());
-                if (failed) marketsFailed = true;
-                if (--marketsPending == 0) marketsWait = marketsFailed ? FEED_RETRY_MS : FEEDS_MS;
+                marketBar.setItems(marketItems());
+                if (failed) {
+                    marketsFailed = true;
+                    marketsRefused.add(item);
+                }
+                if (--marketsPending == 0) {
+                    marketsWait = marketsFailed ? marketsRetry : FEEDS_MS;
+                    marketsRetry = marketsFailed ? Math.min(marketsRetry * 2, FEEDS_MS) : FEED_RETRY_MS;
+                }
             }
         }, items);
     }

@@ -78,10 +78,11 @@ final class HomeEdit {
     /** One line to type in. secret keeps the keyboard from learning or suggesting words. */
     static void type(Activity a, String title, String hint, String now, boolean secret, final Typed done) {
         final EditText input = new EditText(a);
-        input.setSingleLine(true);
         input.setTextColor(Ui.TEXT);
         input.setInputType(InputType.TYPE_CLASS_TEXT
                 | (secret ? InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD : InputType.TYPE_TEXT_FLAG_CAP_SENTENCES));
+        input.setHorizontallyScrolling(false); // a long text goes on in the next line; Enter still saves
+        input.setMaxLines(Integer.MAX_VALUE);
         input.setImeOptions(EditorInfo.IME_ACTION_DONE);
         input.setHint(hint);
         input.setText(now);

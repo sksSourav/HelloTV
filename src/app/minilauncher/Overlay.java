@@ -82,11 +82,12 @@ final class Overlay {
         for (int i = 0; i < 2; i++) {
             LinearLayout box = new LinearLayout(app);
             box.setGravity(Gravity.CENTER);
+            box.setMinimumHeight(dp(Ui.BUTTON_H_DP));
             box.setPadding(dp(10), 0, dp(10), 0);
             box.setBackground(new Tab(app, Tab.TOP, Ui.TAB_RADIUS_DP, false));
             names[i] = text(9, Ui.DIM);
-            names[i].setMaxWidth(dp(90));
-            names[i].setEllipsize(android.text.TextUtils.TruncateAt.END);
+            names[i].setSingleLine(false);
+            names[i].setMaxWidth(dp(160)); // a longer name takes more lines
             box.addView(names[i]);
             times[i] = new TextClock(app);
             times[i].setTextColor(Ui.TEXT);
@@ -99,6 +100,7 @@ final class Overlay {
         radios = new Radios.Row(app);
         radios.setPadding(dp(9), 0, dp(9), 0);
         radios.setBackground(new Tab(app, Tab.TOP, Ui.TAB_RADIUS_DP, false));
+        radios.setMinimumHeight(dp(Ui.BUTTON_H_DP));
         radios.setVisibility(View.GONE);
         bar.addView(radios, next(LinearLayout.LayoutParams.WRAP_CONTENT));
 
@@ -193,7 +195,7 @@ final class Overlay {
     }
 
     private LinearLayout.LayoutParams next(int width) {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(width, dp(Ui.BUTTON_H_DP));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(width, LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.leftMargin = dp(Ui.BUTTON_GAP_DP);
         return lp;
     }

@@ -37,6 +37,7 @@ public final class LauncherTest {
         check("INR".equals(Items.currencies("eur = inr")[1]) && "USD".equals(Items.currencies("USD/EUR")[0]), "two currencies");
         check(Items.currencies("NIFTY 50") == null && Items.currencies("S&P 500") == null, "an index is not a currency");
 
+        pages();
         transport();
 
         System.out.println(checks + " checks, " + failures + " failed");
@@ -64,6 +65,35 @@ public final class LauncherTest {
             sb.append(r.state).append(' ').append(r.time).append(' ').append(r.line).append(' ').append(r.detail).append('|');
         }
         return sb.toString();
+    }
+
+    private static String pages(float room, float... widths) {
+        StringBuilder sb = new StringBuilder();
+        for (int[] p : Pages.pack(widths, 10, room)) sb.append(p[0]).append('-').append(p[1]).append(' ');
+        return sb.toString();
+    }
+
+    private static void pages() {
+        check(pages(100).isEmpty(), "no items, no pages");
+        check("0-2 2-3 ".equals(pages(100, 40, 50, 30)), "exactly full is fine, the next goes on a new page");
+        check("0-1 1-2 2-3 ".equals(pages(100, 40, 51, 60)), "nothing is squeezed in");
+        check("0-1 1-2 2-4 ".equals(pages(100, 30, 250, 30, 30)), "one that is too wide is alone");
+        java.util.Random r = new java.util.Random(1);
+        for (int n = 0; n < 2000; n++) {
+            float[] w = new float[r.nextInt(16)];
+            for (int i = 0; i < w.length; i++) w[i] = 1 + r.nextInt(130);
+            int at = 0;
+            boolean ok = true;
+            for (int[] p : Pages.pack(w, 10, 100)) {
+                ok &= p[0] == at && p[1] > at;
+                float sum = -10;
+                for (int i = p[0]; i < p[1]; i++) sum += w[i] + 10;
+                ok &= sum <= 100 || p[1] - p[0] == 1;
+                at = p[1];
+            }
+            if (!ok || at != w.length) check(false, "every item once, in order, whole: " + java.util.Arrays.toString(w));
+        }
+        check(Pages.millis(10) == 6000 && Pages.millis(130) == 9750, "longer texts stay longer");
     }
 
     private static void transport() {
