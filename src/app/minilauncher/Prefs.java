@@ -95,6 +95,14 @@ final class Prefs {
     String nsKey() { return sp.getString("nsKey", ""); }
     void setNsKey(String k) { sp.edit().putString("nsKey", k.trim()).apply(); }
 
+    /**
+     * Part of the picture, in percent on every side, that the TV may hide behind its edges. Nothing that matters is
+     * drawn there.
+     */
+    static final int MARGIN_MAX = 8;
+    int margin() { return sp.getInt("margin", 5); }
+    void setMargin(int percent) { sp.edit().putInt("margin", percent).apply(); }
+
     /** Faint photo behind the Home screen. */
     boolean wallpaperOn() { return sp.getBoolean("wallpaper", true); }
     void setWallpaperOn(boolean on) { sp.edit().putBoolean("wallpaper", on).apply(); }

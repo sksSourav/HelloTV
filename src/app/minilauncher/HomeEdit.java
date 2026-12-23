@@ -27,7 +27,7 @@ final class HomeEdit {
         String[] items = new String[presets.length + 1];
         items[0] = "Type a country or city";
         System.arraycopy(presets, 0, items, 1, presets.length);
-        new AlertDialog.Builder(a)
+        Ui.show(new AlertDialog.Builder(a)
                 .setTitle(clock ? "Which time?" : "Weather where?")
                 .setItems(items, new DialogInterface.OnClickListener() {
                     @Override
@@ -42,7 +42,7 @@ final class HomeEdit {
                     }
                 })
                 .setNegativeButton("Cancel", null)
-                .show();
+                .create());
     }
 
     /** Types a country or city. Open-Meteo finds it; the clock uses its time zone. */
@@ -87,9 +87,12 @@ final class HomeEdit {
         input.setHint(hint);
         input.setText(now);
         input.setSelection(input.length());
+        android.widget.FrameLayout padded = new android.widget.FrameLayout(a);
+        padded.setPadding(Ui.dp(a, 20), 0, Ui.dp(a, 20), 0);
+        padded.addView(input);
         final AlertDialog dialog = new AlertDialog.Builder(a)
                 .setTitle(title)
-                .setView(input)
+                .setView(padded)
                 .setPositiveButton("Save", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
@@ -106,7 +109,7 @@ final class HomeEdit {
                 return true;
             }
         });
-        dialog.show();
+        Ui.show(dialog);
     }
 
     private static void say(Activity a, String s) {

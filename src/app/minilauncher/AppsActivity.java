@@ -51,7 +51,7 @@ public class AppsActivity extends Activity {
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
-        root.setPadding(Ui.dp(this, 48), Ui.dp(this, 36), Ui.dp(this, 48), Ui.dp(this, 24));
+        Ui.padScreen(root, 48, 36, 24);
 
         grid = new GridView(this);
         grid.setNumColumns(6);

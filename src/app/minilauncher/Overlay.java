@@ -77,12 +77,11 @@ final class Overlay {
         vpn = text(Ui.BUTTON_SP, Color.BLACK);
         vpn.setText("VPN");
         vpn.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        bar.addView(vpn, new LinearLayout.LayoutParams(dp(Ui.BUTTON_W_DP), dp(Ui.BUTTON_H_DP)));
+        bar.addView(vpn, new LinearLayout.LayoutParams(dp(Ui.BUTTON_W_DP), LinearLayout.LayoutParams.WRAP_CONTENT));
 
         for (int i = 0; i < 2; i++) {
             LinearLayout box = new LinearLayout(app);
             box.setGravity(Gravity.CENTER);
-            box.setMinimumHeight(dp(Ui.BUTTON_H_DP));
             box.setPadding(dp(10), 0, dp(10), 0);
             box.setBackground(new Tab(app, Tab.TOP, Ui.TAB_RADIUS_DP, false));
             names[i] = text(9, Ui.DIM);
@@ -100,7 +99,6 @@ final class Overlay {
         radios = new Radios.Row(app);
         radios.setPadding(dp(9), 0, dp(9), 0);
         radios.setBackground(new Tab(app, Tab.TOP, Ui.TAB_RADIUS_DP, false));
-        radios.setMinimumHeight(dp(Ui.BUTTON_H_DP));
         radios.setVisibility(View.GONE);
         bar.addView(radios, next(LinearLayout.LayoutParams.WRAP_CONTENT));
 
@@ -133,10 +131,17 @@ final class Overlay {
                 times[i].setFormat12Hour(p.clock24() ? "HH:mm" : "h:mm a");
                 times[i].setFormat24Hour(p.clock24() ? "HH:mm" : "h:mm a");
             }
+            // the boxes come from the top edge, but what is in them starts below the screen margin
+            int top = Ui.marginY(app);
+            for (int i = 0; i < bar.getChildCount(); i++) {
+                View box = bar.getChildAt(i);
+                box.setPadding(box.getPaddingLeft(), top, box.getPaddingRight(), 0);
+                box.setMinimumHeight(top + dp(Ui.BUTTON_H_DP));
+            }
             WindowManager.LayoutParams lp = window(
                     WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT);
             lp.gravity = Gravity.TOP | Gravity.START;
-            lp.x = p.vpnX() >= 0 ? p.vpnX() : dp(Ui.SIDE_DP); // under the VPN box of Home
+            lp.x = Math.max(p.vpnX(), Ui.marginX(app)); // under the VPN box of Home
             radios.setVisibility(View.GONE);
             wm.addView(bar, lp);
             shown = true;

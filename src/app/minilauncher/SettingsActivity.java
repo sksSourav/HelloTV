@@ -32,6 +32,7 @@ public class SettingsActivity extends Activity {
     private static final String WG_PERM = "com.wireguard.android.permission.CONTROL_TUNNELS";
 
     private Prefs prefs;
+    private LinearLayout screen;
     private LinearLayout list;
     private View firstRow;
 
@@ -41,9 +42,10 @@ public class SettingsActivity extends Activity {
         prefs = new Prefs(this);
         getWindow().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
 
-        LinearLayout root = new LinearLayout(this);
+        final LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(Ui.dp(this, 72), Ui.dp(this, 28), Ui.dp(this, 72), Ui.dp(this, 28));
+        Ui.padScreen(root, 72, 28, 28);
+        screen = root;
 
         TextView title = new TextView(this);
         title.setText("Settings");
@@ -117,6 +119,19 @@ public class SettingsActivity extends Activity {
                     public void run() {
                         prefs.setWallpaperOn(!prefs.wallpaperOn());
                         rebuild();
+                    }
+                });
+        addRow("Screen margin", "Space at the edges, for a TV that cuts off a part of the picture",
+                prefs.margin() + "%", new Runnable() {
+                    @Override
+                    public void run() {
+                        new MarginDialog(SettingsActivity.this, new Runnable() {
+                            @Override
+                            public void run() {
+                                Ui.padScreen(screen, 72, 28, 28);
+                                rebuild();
+                            }
+                        }).show();
                     }
                 });
         boolean overlay = overlayGranted();

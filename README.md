@@ -37,6 +37,9 @@ Press Left or Right on the remote to move through the months. The blue outline m
 
 **Background:** a faint photo that changes every 15 minutes. You can turn it off in Settings.
 
+**Screen margin:** many TVs cut off the edges of the picture. Hello TV keeps 5% free on every side. If something is
+still hidden, or the space is too wide, change it in Settings > Screen margin (0 to 8%).
+
 **Over other apps:** at the top left the VPN box (green when connected, yellow when not) and both clocks, the radio
 icons for a moment when the remote is used, and a large mute sign in the middle while the sound is off.
 

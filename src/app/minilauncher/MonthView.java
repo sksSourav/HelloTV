@@ -77,7 +77,7 @@ final class MonthView extends View {
         float headH = 18 * density;
         float gridTop = pad + titleH + headH;
         float cellW = (w - 2 * pad) / 7f;
-        float cellH = (h - gridTop - pad) / WEEK_ROWS;
+        float cellH = (h - gridTop - Math.max(pad, getPaddingBottom())) / WEEK_ROWS; // the padding is the screen margin
 
         paint.setTextAlign(Paint.Align.CENTER);
         paint.setColor(Ui.TEXT);
@@ -105,7 +105,7 @@ final class MonthView extends View {
             boolean isToday = offset == 0 && d == todayNum;
             if (isToday) {
                 ring.setStrokeWidth(1.5f * density);
-                cv.drawCircle(cx, cy, Math.min(cellW, cellH) * 0.44f, ring);
+                cv.drawCircle(cx, cy, Math.min(cellW, cellH) * 0.5f, ring);
                 paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             } else {
                 paint.setTypeface(Typeface.DEFAULT);

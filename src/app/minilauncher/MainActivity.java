@@ -46,9 +46,10 @@ public class MainActivity extends Activity {
     private static final int MAX_ATTEMPTS = 5;
     private static final long WALLPAPER_MS = 15 * 60 * 1000;
     private static final float WALLPAPER_ALPHA = 0.18f;
-    private static final int CALENDAR_HEIGHT_DP = 212;
+    /** Without the screen margin under it: as much as fits, but not less than CALENDAR_MIN_DP. */
+    private static final int CALENDAR_DP = 205, CALENDAR_MIN_DP = 170;
     /** Width of the travel boxes at the side edges, beside the pinned apps. */
-    private static final int TRAVEL_DP = 176;
+    private static final int TRAVEL_DP = 166;
     private static final long TRAVEL_MS = 60 * 1000;
     /** Without news from the bus or train service for this long, the last times are no longer shown. */
     private static final long TRAVEL_OLD_MS = 5 * 60 * 1000;
@@ -59,15 +60,19 @@ public class MainActivity extends Activity {
 
     /** Space between the clocks, and between the clocks and the weather boxes beside them. */
     private static final int CLOCK_GAP_DP = 6;
-    /** Width of the weather boxes beside the clocks. */
-    private static final int TOP_WEATHER_DP = 126;
-    private static final int CLOCK_MIN_DP = 98;
+    /** Width of the weather boxes beside the clocks, when there is room; see fitTop(). */
+    private static final int TOP_WEATHER_DP = 126, TOP_WEATHER_MIN_DP = 70;
+    private static final int CLOCK_MIN_DP = 92;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     /** Set in onDestroy. Downloads that finish after this must not touch the views. */
     private volatile boolean destroyed;
     private final SpeedMeter meter = new SpeedMeter();
     private Prefs prefs;
+    /** The screen margin that Home was built with, in percent and in pixels of the design size. */
+    private int margin, marginX, marginY;
+    private LinearLayout topLeft, topRight;
+    private final LinearLayout[] clockBlocks = new LinearLayout[2], weatherColumns = new LinearLayout[2];
 
     private ImageView wallpaper;
     private LinearLayout vpnBtn;
@@ -161,6 +166,10 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         Overlay.show(this, false);
+        if (prefs.margin() != margin) {
+            recreate(); // it was changed in Settings
+            return;
+        }
         Radios.listen(radioUsed);
         radios.refresh();
         // Remember where the VPN box is drawn, so the one over other apps appears in the same place.
@@ -216,6 +225,9 @@ public class MainActivity extends Activity {
     // ---------------------------------------------------------------- UI
 
     private View build() {
+        margin = prefs.margin();
+        marginX = dp(FitLayout.DESIGN_W_DP) * margin / 100;
+        marginY = dp(FitLayout.DESIGN_H_DP) * margin / 100;
         FrameLayout frame = new FrameLayout(this);
         frame.setBackgroundColor(Color.BLACK);
 
@@ -237,10 +249,10 @@ public class MainActivity extends Activity {
         root.addView(topBar(), acrossLp(LinearLayout.LayoutParams.WRAP_CONTENT));
 
         LinearLayout.LayoutParams nlp = acrossLp(LinearLayout.LayoutParams.WRAP_CONTENT);
-        nlp.topMargin = dp(8);
+        nlp.topMargin = dp(6);
         root.addView(newsRow(), nlp);
         LinearLayout.LayoutParams mlp = acrossLp(LinearLayout.LayoutParams.WRAP_CONTENT);
-        mlp.topMargin = dp(6);
+        mlp.topMargin = dp(4);
         root.addView(marketsRow(), mlp);
 
         // middle: pinned apps take the space that is left between the travel boxes
@@ -259,6 +271,7 @@ public class MainActivity extends Activity {
         middle = new LinearLayout(this);
         middle.setOrientation(LinearLayout.HORIZONTAL);
         middle.setGravity(Gravity.CENTER_VERTICAL);
+        middle.setPadding(marginX, 0, marginX, 0);
         travelBoxes[0] = travelBox(0);
         travelBoxes[1] = travelBox(1);
         middle.addView(travelBoxes[0], new LinearLayout.LayoutParams(dp(TRAVEL_DP), LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -267,7 +280,7 @@ public class MainActivity extends Activity {
         root.addView(middle, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        root.addView(calendarRow(), acrossLp(dp(CALENDAR_HEIGHT_DP)));
+        root.addView(calendarRow(), acrossLp(Math.max(dp(CALENDAR_DP), marginY + dp(CALENDAR_MIN_DP))));
 
         styleVpn();
         return frame;
@@ -276,17 +289,18 @@ public class MainActivity extends Activity {
     /** Full width, except for a margin at both sides. */
     private LinearLayout.LayoutParams acrossLp(int height) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, height);
-        lp.leftMargin = dp(Ui.SIDE_DP);
-        lp.rightMargin = dp(Ui.SIDE_DP);
+        lp.leftMargin = marginX;
+        lp.rightMargin = marginX;
         return lp;
     }
 
     /**
-     * Everything here hangs from the top edge. Left: VPN, Apps, Settings, radio icons. Right: network, IP, RAM.
-     * Middle: the clocks, in their own layer, centred on the screen, so the sides can change width without moving them.
+     * Everything here hangs from the top edge, with what is in it below the screen margin. Left: VPN, Apps, Settings,
+     * radio icons. Right: network, IP, RAM. Middle: the clocks and the weather, which take the width that is left.
      */
-    private FrameLayout topBar() {
-        FrameLayout top = new FrameLayout(this);
+    private LinearLayout topBar() {
+        LinearLayout top = new LinearLayout(this);
+        top.setBaselineAligned(false);
 
         LinearLayout left = new LinearLayout(this);
         left.setOrientation(LinearLayout.HORIZONTAL);
@@ -332,37 +346,43 @@ public class MainActivity extends Activity {
         left.addView(gearBtn, buttonLp(Ui.BUTTON_GAP_DP));
 
         radios = new Radios.Row(this);
-        radios.setPadding(dp(9), 0, dp(9), 0);
+        radios.setPadding(dp(9), marginY, dp(9), 0);
         Ui.setBg(radios, new Tab(this, Tab.TOP, Ui.TAB_RADIUS_DP, false));
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, dp(Ui.BUTTON_H_DP));
+                LinearLayout.LayoutParams.WRAP_CONTENT, marginY + dp(Ui.BUTTON_H_DP));
         rlp.leftMargin = dp(Ui.BUTTON_GAP_DP);
         left.addView(radios, rlp);
-        top.addView(left, topLp(Gravity.START));
+        topLeft = left;
+        top.addView(left, wrap());
+        top.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
 
         LinearLayout clocks = new SameHeight(this);
         for (int i = 0; i < 2; i++) {
             clockTimes[i] = clockText(38, Ui.TEXT, "UTC");
             clockDates[i] = clockText(12, Ui.DIM, "UTC");
         }
-        clocks.addView(weatherColumn(0, 1), new LinearLayout.LayoutParams(
+        weatherColumns[0] = weatherColumn(0, 1);
+        weatherColumns[1] = weatherColumn(2, 3);
+        clocks.addView(weatherColumns[0], new LinearLayout.LayoutParams(
                 dp(TOP_WEATHER_DP), LinearLayout.LayoutParams.MATCH_PARENT));
         for (int i = 0; i < 2; i++) {
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT);
             clp.leftMargin = dp(CLOCK_GAP_DP);
-            clocks.addView(clockBlock(i), clp);
+            clockBlocks[i] = clockBlock(i);
+            clocks.addView(clockBlocks[i], clp);
         }
         LinearLayout.LayoutParams wr = new LinearLayout.LayoutParams(
                 dp(TOP_WEATHER_DP), LinearLayout.LayoutParams.MATCH_PARENT);
         wr.leftMargin = dp(CLOCK_GAP_DP);
-        clocks.addView(weatherColumn(2, 3), wr);
-        top.addView(clocks, topLp(Gravity.CENTER_HORIZONTAL));
+        clocks.addView(weatherColumns[1], wr);
+        top.addView(clocks, wrap());
+        top.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
 
         LinearLayout text = new LinearLayout(this);
         text.setOrientation(LinearLayout.VERTICAL);
         text.setGravity(Gravity.END);
-        text.setPadding(dp(10), dp(6), dp(10), dp(7));
+        text.setPadding(dp(10), marginY + dp(2), dp(10), dp(7));
         Ui.setBg(text, new Tab(this, Tab.TOP, Ui.TAB_RADIUS_DP, false));
         netView = statText(Ui.TEXT);
         ramView = statText(Ui.DIM);
@@ -370,13 +390,22 @@ public class MainActivity extends Activity {
         text.addView(netView, wrap());
         text.addView(ipView, wrap());
         text.addView(ramView, wrap());
-        top.addView(text, topLp(Gravity.END));
+        topRight = text;
+        top.addView(text, wrap());
         return top;
     }
 
-    private FrameLayout.LayoutParams topLp(int side) {
-        return new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT, side | Gravity.TOP);
+    /** Gives the weather the width that the others leave. When that is little, its texts take more lines. */
+    private void fitTop() {
+        int room = dp(FitLayout.DESIGN_W_DP) - 2 * marginX - 3 * dp(CLOCK_GAP_DP) - 2 * dp(Ui.BUTTON_GAP_DP);
+        for (View v : new View[] {topLeft, topRight, clockBlocks[0], clockBlocks[1]}) {
+            v.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+            room -= v.getMeasuredWidth();
+        }
+        for (LinearLayout col : weatherColumns) {
+            col.getLayoutParams().width = Math.max(dp(TOP_WEATHER_MIN_DP), Math.min(dp(TOP_WEATHER_DP), room / 2));
+            col.requestLayout();
+        }
     }
 
     /** Lets the remote select a box and shows a blue rim while it is selected. */
@@ -407,6 +436,7 @@ public class MainActivity extends Activity {
         monthL = new MonthView(this);
         monthC = new MonthView(this);
         monthR = new MonthView(this);
+        for (MonthView m : new MonthView[] {monthL, monthC, monthR}) m.setPadding(0, 0, 0, marginY);
         monthL.setFocusable(true);
         monthL.setClickable(true);
         monthL.setOnClickListener(new View.OnClickListener() {
@@ -486,13 +516,14 @@ public class MainActivity extends Activity {
     private LinearLayout hangingButton(View icon, int iconDp) {
         LinearLayout b = new LinearLayout(this);
         b.setGravity(Gravity.CENTER);
+        b.setPadding(0, marginY, 0, 0);
         b.addView(icon, new LinearLayout.LayoutParams(dp(iconDp), dp(iconDp)));
         selectable(b, Tab.TOP, null);
         return b;
     }
 
     private LinearLayout.LayoutParams buttonLp(int leftMarginDp) {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(Ui.BUTTON_W_DP), dp(Ui.BUTTON_H_DP));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(Ui.BUTTON_W_DP), marginY + dp(Ui.BUTTON_H_DP));
         lp.leftMargin = dp(leftMarginDp);
         return lp;
     }
@@ -503,7 +534,7 @@ public class MainActivity extends Activity {
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
         t.setTypeface(Typeface.MONOSPACE);
         t.setGravity(Gravity.END);
-        t.setText("-");
+        t.setText(rightAligned("-"));
         return t;
     }
 
@@ -532,7 +563,7 @@ public class MainActivity extends Activity {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER);
-        col.setPadding(dp(12), dp(6), dp(12), dp(8));
+        col.setPadding(dp(10), marginY + dp(2), dp(10), dp(6));
         TextView name = new TextView(this);
         name.setTextColor(Ui.DIM);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
@@ -540,7 +571,7 @@ public class MainActivity extends Activity {
         name.setGravity(Gravity.CENTER);
         name.setMaxWidth(dp(CLOCK_MIN_DP)); // a longer name takes more lines
         name.setMinWidth(dp(CLOCK_MIN_DP));
-        col.setMinimumHeight(dp(86)); // the weather beside it needs this much, also with the smaller 12-hour time
+        col.setMinimumHeight(marginY + dp(80)); // the weather beside it needs this much, also with the smaller 12-hour time
         clockNames[slot] = name;
         col.addView(name);
         col.addView(clockTimes[slot], wrap());
@@ -559,6 +590,7 @@ public class MainActivity extends Activity {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         Ui.setBg(col, new Tab(this, Tab.TOP, Ui.TAB_RADIUS_DP, false));
+        col.setPadding(0, marginY, 0, 0);
         col.addView(weatherCell(upper), new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         View line = new View(this);
@@ -579,7 +611,7 @@ public class MainActivity extends Activity {
         cell.setGravity(Gravity.CENTER_VERTICAL);
         cell.setPadding(dp(10), 0, dp(3), 0);
         TextView name = line(10, Ui.DIM);
-        name.setLetterSpacing(0.08f);
+        name.setLetterSpacing(0.02f);
         weatherNames[slot] = name;
         cell.addView(name);
         weatherViews[slot] = line(12.5f, Ui.TEXT);
@@ -612,11 +644,11 @@ public class MainActivity extends Activity {
 
     // ---------------------------------------------------------------- travel
 
-    /** Next departures, coming out of the side of the screen. 0: to Utrecht, left. 1: to Bijlmer, right. */
+    /** Next departures, at the side of the screen. 0: to Utrecht, left. 1: to Bijlmer, right. */
     private LinearLayout travelBox(final int which) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(which == 0 ? Ui.SIDE_DP - 6 : 12), dp(7), dp(which == 0 ? 8 : Ui.SIDE_DP - 6), dp(7));
+        box.setPadding(dp(9), dp(5), dp(7), dp(6));
         TextView title = line(10, Ui.DIM);
         title.setLetterSpacing(0.08f);
         title.setText(which == 0 ? "TO UTRECHT" : "TO BIJLMER");
@@ -633,7 +665,7 @@ public class MainActivity extends Activity {
         travelNotes[which].setPadding(0, dp(3), 0, 0);
         travelNotes[which].setText("loading...");
         box.addView(travelNotes[which]);
-        selectable(box, which == 0 ? Tab.LEFT : Tab.RIGHT, new Runnable() {
+        selectable(box, Tab.FREE, new Runnable() {
             @Override
             public void run() {
                 if (which == 0) typeNsKey();
@@ -751,6 +783,7 @@ public class MainActivity extends Activity {
         }
         newsBar.setItems(newsItems());
         marketBar.setItems(marketItems());
+        fitTop();
     }
 
     private void applyClockFormat() {
@@ -774,17 +807,21 @@ public class MainActivity extends Activity {
         pinRow.removeAllViews();
         List<ComponentName> pins = Pins.list(this);
         for (ComponentName cn : pins) {
-            pinRow.addView(pinTile(cn, pins.size() > 4), wrap());
+            pinRow.addView(pinTile(cn, pins.size()), wrap());
         }
         pinHint.setVisibility(pinRow.getChildCount() == 0 ? View.VISIBLE : View.GONE);
     }
 
-    private View pinTile(final ComponentName cn, boolean small) {
+    private View pinTile(final ComponentName cn, int count) {
+        boolean small = count > 4;
+        int pad = dp(small ? 5 : 10);
+        int room = dp(FitLayout.DESIGN_W_DP) - 2 * marginX - 2 * dp(TRAVEL_DP) - dp(8);
+        int width = Math.min(dp(small ? 90 : 116), room / count - 2 * pad); // a long name takes more lines
         PackageManager pm = getPackageManager();
         final LinearLayout t = new LinearLayout(this);
         t.setOrientation(LinearLayout.VERTICAL);
         t.setGravity(Gravity.CENTER_HORIZONTAL);
-        t.setPadding(dp(small ? 5 : 10), dp(8), dp(small ? 5 : 10), dp(8));
+        t.setPadding(pad, dp(8), pad, dp(8));
         t.setFocusable(true);
         t.setClickable(true);
 
@@ -798,7 +835,7 @@ public class MainActivity extends Activity {
         name.setTextColor(Ui.TEXT);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, small ? 12 : 13);
         name.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(dp(small ? 90 : 116), LinearLayout.LayoutParams.WRAP_CONTENT);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(width, LinearLayout.LayoutParams.WRAP_CONTENT);
         nlp.topMargin = dp(6);
         t.addView(name, nlp);
 
@@ -845,7 +882,7 @@ public class MainActivity extends Activity {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(dp(14), dp(5), dp(14), dp(5));
+        bar.setPadding(dp(14), dp(4), dp(14), dp(4));
         selectable(bar, Tab.FREE, new Runnable() {
             @Override
             public void run() {
@@ -871,7 +908,7 @@ public class MainActivity extends Activity {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(dp(14), dp(5), dp(14), dp(5));
+        bar.setPadding(dp(14), dp(4), dp(14), dp(4));
         selectable(bar, Tab.FREE, new Runnable() {
             @Override
             public void run() {
