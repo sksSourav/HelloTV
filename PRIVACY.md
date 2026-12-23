@@ -16,7 +16,8 @@ When the matching item is switched on, the app connects to these public services
 - Index and gold quotes: Yahoo Finance public search and chart data (finance.yahoo.com)
 - Headlines: BBC News, Times of India and DutchNews RSS feeds, and Google News (news.google.com) for other topics you type
 - Bus times: OVapi (v0.ovapi.nl), over plain HTTP. The request is the same for everyone
-- Train times: NS (gateway.apiportal.ns.nl), only after you typed your own NS key. The key is sent to NS and to nobody else
+- Trips and stops for the travel boxes: Transitous (api.transitous.org). It gets the stop names you type, the stops of the routes you choose, the version of the app and a link to the project of its maker
+- Train times: NS (gateway.apiportal.ns.nl), only if an NS key was saved in an earlier version. The key is sent to NS and to nobody else
 - Background pictures: picsum.photos, a random photo service
 
 ## Permissions

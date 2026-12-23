@@ -38,6 +38,7 @@ public final class LauncherTest {
         check(Items.currencies("NIFTY 50") == null && Items.currencies("S&P 500") == null, "an index is not a currency");
 
         trips();
+        transitous();
         pages();
         transport();
 
@@ -97,6 +98,29 @@ public final class LauncherTest {
         } catch (RuntimeException e) {
             return true;
         }
+    }
+
+    private static String file(String name) {
+        try {
+            return new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("tests/data", name)), "UTF-8");
+        } catch (java.io.IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /** Real answers, shortened. */
+    private static void transitous() {
+        java.util.List<Trip> t = Motis.trips(file("transitous-plan.json"));
+        String rows = show(Trip.rows(t, at("13:50")));
+        check(("1 13:59 +1 bus 300 arrives 14:18, direct|0 14:03 bus 356, train arrives 14:38, 1 change|"
+                + "1 14:27 +2 train, train arrives 15:59, 1 change|").equals(rows), "real trips: " + rows);
+        String all = String.join("/", t.get(0).details());
+        check(all.contains("train IC30 towards Nijmegen") && all.contains("14:22  Amsterdam Bijlmer ArenA, platform 7")
+                && all.contains("14:38  Utrecht Centraal, platform 19"), "real details: " + all);
+        java.util.List<Trip.Stop> s = Motis.stops(file("transitous-stops.json"));
+        check(s.size() == 6 && "nl-OpenOV_NL:S:57240010".equals(s.get(0).id)
+                && "Amstelveen, Amstelveen Busstation".equals(s.get(0).full())
+                && "Utrecht Centraal".equals(s.get(3).full()), "real stops");
     }
 
     private static void trips() {

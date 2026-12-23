@@ -17,10 +17,8 @@ import java.util.Set;
  * who they are, to name its sources, and to keep to a small number of requests; see DAY_MAX and MainActivity.
  */
 final class Transitous implements TripSource {
-    /** Off until the user has chosen this source. While it is off, nothing is ever sent. */
-    static final boolean ALLOWED = false;
     /** How the people of Transitous can reach the maker of this app. */
-    private static final String CONTACT = "";
+    private static final String CONTACT = "https://github.com/sksSourav/Hello-apps";
     private static final String BASE = "https://api.transitous.org/api/";
     /** Requests in a day. Two boxes that are looked at all day and all night need 576. */
     static final int DAY_MAX = 600;
@@ -39,7 +37,7 @@ final class Transitous implements TripSource {
         } catch (android.content.pm.PackageManager.NameNotFoundException e) {
             // this app is always there
         }
-        agent = "HelloTV/" + version + (CONTACT.length() > 0 ? " (" + CONTACT + ")" : "");
+        agent = "HelloTV/" + version + (CONTACT.length() > 0 ? " (+" + CONTACT + ")" : "");
     }
 
     @Override
@@ -59,10 +57,6 @@ final class Transitous implements TripSource {
 
     /** Either a search, or a trip between two stops. */
     private <T> void ask(final String search, final Trip.Stop from, final Trip.Stop to, final Found<T> found) {
-        if (!ALLOWED) {
-            answer(found, null, "not switched on yet");
-            return;
-        }
         Net.POOL.execute(new Runnable() {
             @SuppressWarnings("unchecked")
             @Override

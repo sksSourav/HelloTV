@@ -25,12 +25,13 @@ feed; any other topic is looked up in Google News.
 `EUR = INR, NIFTY 50, Apple`. Rises show in green with ▲, falls in red with ▼.
 
 **Left and right edge:** two travel boxes with the next departures. At first they go from Amstelveen Busstation to
-Utrecht Centraal (bus, then the first train it can catch at Bijlmer) and to Amsterdam Bijlmer ArenA. Green is on time,
+Utrecht Centraal (bus and train) and to Amsterdam Bijlmer ArenA. Green is on time,
 yellow is late or a missed connection, red is cancelled, white means that only the timetable is known. OK on a box
-chooses another From and To, swaps them, goes back to the standard route, or shows the next trips in full. Bus times
-come from OVapi and need nothing. Train times need your own free key from [apiportal.ns.nl](https://apiportal.ns.nl),
-typed in the same window. Routes that you choose yourself come from [Transitous](https://transitous.org/sources);
-this source is not switched on yet (`ALLOWED` in `Transitous.java`).
+chooses another From and To, swaps them, goes back to the standard route, or shows the next trips in full. No key
+is needed. The buses to Bijlmer come from OVapi, every minute. The trips to Utrecht and the routes that you choose
+yourself come from [Transitous](https://transitous.org/sources), a free planner run by volunteers: at most every five
+minutes for each box, only while Home is on the screen, and never more than 600 requests a day. Without an answer from
+it, the Utrecht box shows the buses.
 
 **Middle:** up to six pinned apps. Long-press an app in the Apps grid to pin or unpin it.
 

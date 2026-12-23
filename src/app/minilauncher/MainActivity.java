@@ -55,9 +55,9 @@ public class MainActivity extends Activity {
     private static final long TRAVEL_OLD_MS = 5 * 60 * 1000;
     private static final long OWN_MS = 5 * 60 * 1000, OWN_OLD_MS = 12 * 60 * 1000;
     /** From and To of each box until the user chooses others. */
-    private static final Trip.Stop BUSSTATION = new Trip.Stop("Amstelveen Busstation", "Amstelveen, NL", "", 52.30202, 4.858123);
+    private static final Trip.Stop BUSSTATION = new Trip.Stop("Amstelveen Busstation", "Amstelveen, NL", "nl-OpenOV_NL:S:57240010", 52.30202, 4.858123);
     private static final Trip.Stop[][] STANDARD = {
-            {BUSSTATION, new Trip.Stop("Utrecht Centraal", "Utrecht, NL", "", 52.0894, 5.1101)},
+            {BUSSTATION, new Trip.Stop("Utrecht Centraal", "Utrecht, NL", "de-DELFI_000008400621", 52.0894, 5.1101)},
             {BUSSTATION, new Trip.Stop("Amsterdam Bijlmer ArenA", "Amsterdam, NL", "", 52.311428, 4.947374)},
     };
     private static final long FEEDS_MS = 15 * 60 * 1000;
@@ -692,6 +692,11 @@ public class MainActivity extends Activity {
         return prefs.travelStop(which, true) != null && prefs.travelStop(which, false) != null;
     }
 
+    /** Whether the planner gives the times. To Bijlmer the bus service is fresher; to Utrecht it is NS, if there is a key. */
+    private boolean planned(int which) {
+        return ownRoute(which) || which == 0 && prefs.nsKey().length() == 0;
+    }
+
     private Trip.Stop stop(int which, boolean from) {
         return ownRoute(which) ? prefs.travelStop(which, from) : STANDARD[which][from ? 0 : 1];
     }
@@ -716,7 +721,7 @@ public class MainActivity extends Activity {
 
             @Override
             public void onDetails() {
-                boolean mine = ownRoute(which);
+                boolean mine = planned(which) && (ownRoute(which) || ownTrips(which) != null);
                 long now = System.currentTimeMillis();
                 List<Trip> trips = mine ? ownTrips(which) : freshBuses() == null ? null
                         : Transport.trips(freshBuses(), which == 0 ? freshTrains() : null, now);
@@ -730,7 +735,7 @@ public class MainActivity extends Activity {
 
             @Override
             public Runnable key() {
-                return which != 0 ? null : new Runnable() {
+                return which != 0 || prefs.nsKey().length() == 0 ? null : new Runnable() {
                     @Override
                     public void run() {
                         typeNsKey();
@@ -754,7 +759,7 @@ public class MainActivity extends Activity {
     }
 
     private String trainNote() {
-        return prefs.nsKey().length() == 0 ? "Train times: press OK" : badKey ? "NS refused the key: press OK" : "No train times now";
+        return badKey ? "NS refused the key: press OK" : "No train times now";
     }
 
     /** Asks for the route that the user chose, at most every five minutes, also when it failed. */
@@ -792,7 +797,7 @@ public class MainActivity extends Activity {
     }
 
     private void loadTravelIfDue() {
-        for (int i = 0; i < 2; i++) if (ownRoute(i)) loadOwnIfDue(i);
+        for (int i = 0; i < 2; i++) if (planned(i)) loadOwnIfDue(i);
         if (ownRoute(0) && ownRoute(1)) return;
         long now = SystemClock.elapsedRealtime();
         if (lastTravel != 0 && now - lastTravel < TRAVEL_MS) return;
@@ -827,7 +832,8 @@ public class MainActivity extends Activity {
     private void showTravel() {
         long clock = System.currentTimeMillis();
         for (int i = 0; i < 2; i++) {
-            if (ownRoute(i)) {
+            // while the planner has no answer for the standard route, the buses are shown
+            if (ownRoute(i) || planned(i) && ownTrips(i) != null) {
                 List<Trip> t = ownTrips(i);
                 List<Transport.Row> rows = t == null ? null : Trip.rows(t, clock);
                 showRows(i, rows, t == null ? ownWhy[i] : rows.isEmpty() ? "no trips found" : null);

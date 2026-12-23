@@ -177,12 +177,17 @@ final class TravelEdit {
 
     /** Every trip with all its legs, over the whole screen. Up and Down go from trip to trip. */
     static void details(Activity a, String title, List<Trip> trips, String note, String credit) {
-        LinearLayout list = new LinearLayout(a);
+        final LinearLayout list = new LinearLayout(a);
         list.setOrientation(LinearLayout.VERTICAL);
         TextView head = text(a, 22, Ui.TEXT);
         head.setText(title);
-        head.setPadding(0, 0, 0, Ui.dp(a, 8));
         list.addView(head);
+        if (trips.size() > 1) {
+            TextView more = text(a, 13, Ui.DIM);
+            more.setText(trips.size() + " trips. Down shows the next ones");
+            more.setPadding(0, 0, 0, Ui.dp(a, 8));
+            list.addView(more);
+        }
         for (Trip t : trips) {
             LinearLayout box = new LinearLayout(a);
             box.setOrientation(LinearLayout.VERTICAL);
@@ -204,13 +209,40 @@ final class TravelEdit {
         end.setPadding(Ui.dp(a, 18), Ui.dp(a, 10), Ui.dp(a, 18), Ui.dp(a, 10));
         ringed(end); // so that the remote can scroll down to it
         list.addView(end);
-        ScrollView scroll = new ScrollView(a);
+        final ScrollView scroll = new ScrollView(a);
         scroll.addView(list);
         Ui.padScreen(scroll, 72, 28, 28);
+        scroll.setOnScrollChangeListener(new View.OnScrollChangeListener() {
+            @Override
+            public void onScrollChange(View v, int x, int y, int oldX, int oldY) {
+                wholeOnly(scroll, list);
+            }
+        });
+        list.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                scroll.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        wholeOnly(scroll, list);
+                    }
+                });
+            }
+        });
         Dialog d = new Dialog(a, android.R.style.Theme_DeviceDefault_NoActionBar);
         d.getWindow().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
         d.setContentView(scroll);
         d.show();
+    }
+
+    /** Nothing is cut at the edges: what is not completely in sight is not drawn, unless it is higher than the screen. */
+    private static void wholeOnly(ScrollView scroll, LinearLayout list) {
+        int top = scroll.getScrollY(), height = scroll.getHeight() - scroll.getPaddingTop() - scroll.getPaddingBottom();
+        for (int i = 0; i < list.getChildCount(); i++) {
+            View v = list.getChildAt(i);
+            boolean whole = v.getTop() >= top && v.getBottom() <= top + height;
+            v.setAlpha(whole || v.getHeight() > height ? 1 : 0);
+        }
     }
 
     /** Green only when it is known to be on time. */

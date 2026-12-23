@@ -1,0 +1,1768 @@
+{
+"itineraries": [
+{
+"duration": 2100,
+"startTime": "2026-12-23T13:03:00Z",
+"endTime": "2026-12-23T13:38:00Z",
+"transfers": 1,
+"id": "CoYBCgMzNTYSIjIwMjYxMjIzXzEzOjI3X25sLU9wZW5PVl80MDg1NjQ2MTEaEW5sLU9wZW5PVl8zODk0ODI0IQPrOH6oJkpAKTo2AvG6bhNAMhFubC1PcGVuT1ZfMzg5NDkyMzlAmNu93CdKQEHGwDqOH8oTQEiEja/ZBlCAla/ZBloDQlVTYAEKXhoRbmwtT3Blbk9WXzM4OTQ5MjMhQJjbvdwnSkApxsA6jh/KE0AyEW5sLU9wZW5PVl80MDAxOTAyOSsv+Z/8J0pAQRm2ZisvyRNASICVr9kGUPiVr9kGWgRXQUxLYAEKmgEKBElDMzASIjIwMjYxMjIzXzEzOjMxX25sLU9wZW5PVl8zOTkyMTExOTcaEW5sLU9wZW5PVl80MDAxOTAyISsv+Z/8J0pAKRm2ZisvyRNAMhFubC1PcGVuT1ZfMjk5NDAwMDnrNNJSeQtKQEE9wKRChm8UQEj4la/ZBlC4na/ZBloNUkVHSU9OQUxfUkFJTGABcQAAAAAAAAAA",
+"legs": [
+{
+"mode": "BUS",
+"from": {
+"name": "Amstelveen, Amstelveen Busstation",
+"stopId": "nl-OpenOV_3894824",
+"parentId": "nl-OpenOV_NL:S:57240010",
+"importance": 0.0005112316575832665,
+"lat": 52.302017,
+"lon": 4.858134999999999,
+"tz": "Europe/Brussels",
+"departure": "2026-12-23T13:03:00Z",
+"scheduledDeparture": "2026-12-23T13:03:00Z",
+"scheduledTrack": "H",
+"track": "H",
+"vertexType": "TRANSIT",
+"pickupType": "NORMAL",
+"dropoffType": "NORMAL",
+"cancelled": false,
+"arrivalTimestampReason": "PREDICTED",
+"departureTimestampReason": "PREDICTED",
+"modes": [
+"BUS"
+]
+},
+"to": {
+"name": "Amsterdam, Station Bijlmer ArenA",
+"stopId": "nl-OpenOV_3894923",
+"parentId": "nl-OpenOV_NL:S:30000559",
+"importance": 0.013598484918475151,
+"lat": 52.31142399999999,
+"lon": 4.947386,
+"tz": "Europe/Brussels",
+"arrival": "2026-12-23T13:20:00Z",
+"scheduledArrival": "2026-12-23T13:20:00Z",
+"scheduledTrack": "A",
+"track": "A",
+"vertexType": "TRANSIT",
+"pickupType": "NOT_ALLOWED",
+"dropoffType": "NORMAL",
+"cancelled": false,
+"arrivalTimestampReason": "PROPAGATED",
+"modes": [
+"COACH",
+"REGIONAL_RAIL",
+"SUBWAY",
+"BUS"
+]
+},
+"duration": 1020,
+"startTime": "2026-12-23T13:03:00Z",
+"endTime": "2026-12-23T13:20:00Z",
+"scheduledStartTime": "2026-12-23T13:03:00Z",
+"scheduledEndTime": "2026-12-23T13:20:00Z",
+"realTime": true,
+"scheduled": true,
+"interlineWithPreviousLeg": false,
+"headsign": "Bijlmer ArenA Amsterdam",
+"tripFrom": {
+"name": "Haarlem, Station",
+"stopId": "nl-OpenOV_3894460",
+"parentId": "nl-OpenOV_NL:S:55000050",
+"importance": 0.0009276883210986853,
+"lat": 52.387409999999996,
+"lon": 4.637846,
+"tz": "Europe/Brussels",
+"departure": "2026-12-23T12:27:00Z",
+"scheduledDeparture": "2026-12-23T12:27:00Z",
+"scheduledTrack": "F",
+"track": "F",
+"vertexType": "TRANSIT",
+"pickupType": "NORMAL",
+"dropoffType": "NOT_ALLOWED",
+"cancelled": false,
+"departureTimestampReason": "PREDICTED",
+"modes": [
+"BUS"
+]
+},
+"tripTo": {
+"name": "Amsterdam, Station Bijlmer ArenA",
+"stopId": "nl-OpenOV_3894923",
+"parentId": "nl-OpenOV_NL:S:30000559",
+"importance": 0.013598484918475151,
+"lat": 52.31142399999999,
+"lon": 4.947386,
+"tz": "Europe/Brussels",
+"arrival": "2026-12-23T13:20:00Z",
+"scheduledArrival": "2026-12-23T13:20:00Z",
+"scheduledTrack": "A",
+"track": "A",
+"vertexType": "TRANSIT",
+"pickupType": "NOT_ALLOWED",
+"dropoffType": "NORMAL",
+"cancelled": false,
+"arrivalTimestampReason": "PROPAGATED",
+"modes": [
+"COACH",
+"REGIONAL_RAIL",
+"SUBWAY",
+"BUS"
+]
+},
+"routeId": "nl-OpenOV_167336",
+"routeUrl": "",
+"directionId": "0",
+"routeColor": "77216f",
+"routeTextColor": "ffffff",
+"routeType": 3,
+"agencyName": "Connexxion",
+"agencyUrl": "http://www.connexxion.nl",
+"agencyFareUrl": "",
+"agencyId": "CXX",
+"tripId": "20261223_13:27_nl-OpenOV_408564611",
+"routeShortName": "356",
+"routeLongName": "Haarlem Station - Amsterdam Bijlmer ArenA",
+"tripShortName": "",
+"displayName": "356",
+"cancelled": false,
+"source": "nl_OpenOV.gtfs.zip/stop_times.txt:6488608:6488622",
+"bikesAllowed": false,
+"wheelchairAccessible": "NOT_ACCESSIBLE",
+"reservation": "NONE",
+"alternatives": []
+},
+{
+"mode": "WALK",
+"from": {
+"name": "Amsterdam, Station Bijlmer ArenA",
+"stopId": "nl-OpenOV_3894923",
+"parentId": "nl-OpenOV_NL:S:30000559",
+"importance": 0.013598484918475151,
+"lat": 52.31142399999999,
+"lon": 4.947386,
+"tz": "Europe/Brussels",
+"arrival": "2026-12-23T13:20:00Z",
+"departure": "2026-12-23T13:20:00Z",
+"scheduledArrival": "2026-12-23T13:20:00Z",
+"scheduledDeparture": "2026-12-23T13:20:00Z",
+"scheduledTrack": "A",
+"track": "A",
+"vertexType": "TRANSIT",
+"cancelled": false,
+"arrivalTimestampReason": "PROPAGATED",
+"modes": [
+"COACH",
+"REGIONAL_RAIL",
+"SUBWAY",
+"BUS"
+]
+},
+"to": {
+"name": "Amsterdam Bijlmer ArenA",
+"stopId": "nl-OpenOV_4001902",
+"parentId": "nl-OpenOV_stoparea:18187",
+"importance": 0.013598484918475151,
+"lat": 52.312397,
+"lon": 4.946469000000001,
+"tz": "Europe/Brussels",
+"arrival": "2026-12-23T13:22:00Z",
+"scheduledArrival": "2026-12-23T13:22:00Z",
+"scheduledTrack": "7",
+"track": "7",
+"vertexType": "TRANSIT",
+"modes": [
+"COACH",
+"REGIONAL_RAIL",
+"SUBWAY",
+"BUS"
+]
+},
+"duration": 120,
+"startTime": "2026-12-23T13:20:00Z",
+"endTime": "2026-12-23T13:22:00Z",
+"scheduledStartTime": "2026-12-23T13:20:00Z",
+"scheduledEndTime": "2026-12-23T13:22:00Z",
+"realTime": false,
+"scheduled": false,
+"cancelled": false
+},
+{
+"mode": "REGIONAL_RAIL",
+"from": {
+"name": "Amsterdam Bijlmer ArenA",
+"stopId": "nl-OpenOV_4001902",
+"parentId": "nl-OpenOV_stoparea:18187",
+"importance": 0.013598484918475151,
+"lat": 52.312397,
+"lon": 4.946469000000001,
+"tz": "Europe/Brussels",
+"departure": "2026-12-23T13:22:00Z",
+"scheduledDeparture": "2026-12-23T13:22:00Z",
+"scheduledTrack": "7",
+"track": "7",
+"vertexType": "TRANSIT",
+"pickupType": "NORMAL",
+"dropoffType": "NORMAL",
+"cancelled": false,
+"arrivalTimestampReason": "PREDICTED",
+"departureTimestampReason": "PREDICTED",
+"alerts": [
+{
+"communicationPeriod": [
+{
+"start": "2027-02-08T00:00:00Z",
+"end": "2027-02-18T00:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-02-08T00:00:00Z",
+"end": "2027-02-18T00:00:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Amsterdam Zuid.",
+"descriptionText": "Door werkzaamheden: van, via en naar Amsterdam Zuid rijden er minder treinen."
+},
+{
+"communicationPeriod": [
+{
+"start": "2027-03-29T23:00:00Z",
+"end": "2027-04-08T23:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-03-29T23:00:00Z",
+"end": "2027-04-08T23:00:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Amsterdam Zuid.",
+"descriptionText": "Door werkzaamheden: van, via en naar Amsterdam Zuid rijden er minder treinen."
+},
+{
+"communicationPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Staking schoonmakers / Strike by cleaning staff",
+"descriptionText": "Vanwege een staking van een deel van de schoonmakers vragen wij u om uw afval\nmee te nemen bij het verlaten van de trein en het station. / Due to a strike by\nthe cleaning staff, please take your rubbish with you when you leave the train."
+},
+{
+"communicationPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Dienstregeling in de kerstvakantie",
+"descriptionText": "Vanaf 21 december tot en met 31 december, rijdt NS op enkele trajecten minder\ntreinen in de spits. Ook sommige regionale vervoerders rijden een aangepaste\ndienstregeling tijdens de kerstvakantie en oud en nieuw. Plan uw reis in de app."
+}
+],
+"modes": [
+"COACH",
+"REGIONAL_RAIL",
+"SUBWAY",
+"BUS"
+]
+},
+"to": {
+"name": "Utrecht Centraal",
+"stopId": "nl-OpenOV_2994000",
+"parentId": "nl-OpenOV_stoparea:17843",
+"importance": 0.029383759945631027,
+"lat": 52.089639999999996,
+"lon": 5.108910599999999,
+"level": 0.0,
+"tz": "Europe/Brussels",
+"arrival": "2026-12-23T13:38:00Z",
+"scheduledArrival": "2026-12-23T13:38:00Z",
+"scheduledTrack": "19",
+"track": "19",
+"vertexType": "TRANSIT",
+"pickupType": "NORMAL",
+"dropoffType": "NORMAL",
+"cancelled": false,
+"arrivalTimestampReason": "PREDICTED",
+"departureTimestampReason": "PREDICTED",
+"alerts": [
+{
+"communicationPeriod": [
+{
+"start": "2027-02-08T00:00:00Z",
+"end": "2027-02-18T00:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-02-08T00:00:00Z",
+"end": "2027-02-18T00:00:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Amsterdam Zuid.",
+"descriptionText": "Door werkzaamheden: van, via en naar Amsterdam Zuid rijden er minder treinen."
+},
+{
+"communicationPeriod": [
+{
+"start": "2027-03-29T23:00:00Z",
+"end": "2027-04-08T23:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-03-29T23:00:00Z",
+"end": "2027-04-08T23:00:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Amsterdam Zuid.",
+"descriptionText": "Door werkzaamheden: van, via en naar Amsterdam Zuid rijden er minder treinen."
+},
+{
+"communicationPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Staking schoonmakers / Strike by cleaning staff",
+"descriptionText": "Vanwege een staking van een deel van de schoonmakers vragen wij u om uw afval\nmee te nemen bij het verlaten van de trein en het station. / Due to a strike by\nthe cleaning staff, please take your rubbish with you when you leave the train."
+},
+{
+"communicationPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Dienstregeling in de kerstvakantie",
+"descriptionText": "Vanaf 21 december tot en met 31 december, rijdt NS op enkele trajecten minder\ntreinen in de spits. Ook sommige regionale vervoerders rijden een aangepaste\ndienstregeling tijdens de kerstvakantie en oud en nieuw. Plan uw reis in de app."
+},
+{
+"communicationPeriod": [
+{
+"start": "2027-02-13T17:00:00Z",
+"end": "2027-02-18T22:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-02-13T17:00:00Z",
+"end": "2027-02-18T22:00:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "OTHER_EFFECT",
+"effectDetail": "De extra reistijd verschilt per reis.",
+"headerText": "Amsterdam - München - Innsbruck.",
+"descriptionText": "Door werkzaamheden: tussen Utrecht Centraal en Oberhausen Centraal is de internationale dienstregeling aangepast."
+},
+{
+"communicationPeriod": [
+{
+"start": "2027-02-13T20:00:00Z",
+"end": "2027-02-18T22:59:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-02-13T20:00:00Z",
+"end": "2027-02-18T22:59:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "OTHER_EFFECT",
+"effectDetail": "De extra reistijd verschilt per reis.",
+"headerText": "Amsterdam - Köln - Zürich HB.",
+"descriptionText": "Door werkzaamheden: tussen Utrecht Centraal en Keulen Centraal is de internationale dienstregeling aangepast."
+}
+],
+"modes": [
+"HIGHSPEED_RAIL",
+"LONG_DISTANCE",
+"NIGHT_RAIL",
+"REGIONAL_RAIL",
+"BUS"
+]
+},
+"duration": 960,
+"startTime": "2026-12-23T13:22:00Z",
+"endTime": "2026-12-23T13:38:00Z",
+"scheduledStartTime": "2026-12-23T13:22:00Z",
+"scheduledEndTime": "2026-12-23T13:38:00Z",
+"realTime": true,
+"scheduled": true,
+"interlineWithPreviousLeg": false,
+"headsign": "Nijmegen",
+"tripFrom": {
+"name": "Den Haag Centraal",
+"stopId": "nl-OpenOV_2992945",
+"parentId": "nl-OpenOV_stoparea:18217",
+"importance": 0.014887752011418343,
+"lat": 52.080259999999996,
+"lon": 4.3256536,
+"level": 0.0,
+"tz": "Europe/Brussels",
+"departure": "2026-12-23T12:31:00Z",
+"scheduledDeparture": "2026-12-23T12:31:00Z",
+"scheduledTrack": "9",
+"track": "9",
+"vertexType": "TRANSIT",
+"pickupType": "NORMAL",
+"dropoffType": "NOT_ALLOWED",
+"cancelled": false,
+"departureTimestampReason": "PREDICTED",
+"alerts": [
+{
+"communicationPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Staking schoonmakers / Strike by cleaning staff",
+"descriptionText": "Vanwege een staking van een deel van de schoonmakers vragen wij u om uw afval\nmee te nemen bij het verlaten van de trein en het station. / Due to a strike by\nthe cleaning staff, please take your rubbish with you when you leave the train."
+},
+{
+"communicationPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Dienstregeling in de kerstvakantie",
+"descriptionText": "Vanaf 21 december tot en met 31 december, rijdt NS op enkele trajecten minder\ntreinen in de spits. Ook sommige regionale vervoerders rijden een aangepaste\ndienstregeling tijdens de kerstvakantie en oud en nieuw. Plan uw reis in de app."
+}
+],
+"modes": [
+"REGIONAL_RAIL"
+]
+},
+"tripTo": {
+"name": "Nijmegen",
+"stopId": "nl-OpenOV_2993526",
+"parentId": "nl-OpenOV_stoparea:17857",
+"importance": 0.009477037936449051,
+"lat": 51.843419999999995,
+"lon": 5.852528599999999,
+"tz": "Europe/Brussels",
+"arrival": "2026-12-23T14:34:00Z",
+"scheduledArrival": "2026-12-23T14:34:00Z",
+"scheduledTrack": "3",
+"track": "3",
+"vertexType": "TRANSIT",
+"pickupType": "NOT_ALLOWED",
+"dropoffType": "NORMAL",
+"cancelled": false,
+"arrivalTimestampReason": "PREDICTED",
+"alerts": [
+{
+"communicationPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Staking schoonmakers / Strike by cleaning staff",
+"descriptionText": "Vanwege een staking van een deel van de schoonmakers vragen wij u om uw afval\nmee te nemen bij het verlaten van de trein en het station. / Due to a strike by\nthe cleaning staff, please take your rubbish with you when you leave the train."
+},
+{
+"communicationPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Dienstregeling in de kerstvakantie",
+"descriptionText": "Vanaf 21 december tot en met 31 december, rijdt NS op enkele trajecten minder\ntreinen in de spits. Ook sommige regionale vervoerders rijden een aangepaste\ndienstregeling tijdens de kerstvakantie en oud en nieuw. Plan uw reis in de app."
+}
+],
+"modes": [
+"REGIONAL_RAIL",
+"BUS"
+]
+},
+"routeId": "nl-OpenOV_166207",
+"routeUrl": "",
+"directionId": "0",
+"routeType": 2,
+"agencyName": "NS",
+"agencyUrl": "http://www.ns.nl",
+"agencyFareUrl": "",
+"agencyId": "NS",
+"tripId": "20261223_13:31_nl-OpenOV_399211197",
+"routeShortName": "IC30",
+"routeLongName": "Den Haag Centraal <-> Nijmegen",
+"tripShortName": "3051",
+"displayName": "IC30",
+"cancelled": false,
+"source": "nl_OpenOV.gtfs.zip/stop_times.txt:1805438:1805447",
+"bikesAllowed": true,
+"wheelchairAccessible": "NOT_ACCESSIBLE",
+"reservation": "NONE",
+"alternatives": []
+}
+]
+},
+{
+"duration": 5400,
+"startTime": "2026-12-23T13:29:00Z",
+"endTime": "2026-12-23T14:59:00Z",
+"transfers": 1,
+"id": "CpoBCgRJQzMxEiIyMDI2MTIyM18xMzozNF9ubC1PcGVuT1ZfMzk5MjExMzU1GhFubC1PcGVuT1ZfMjk5MzM0MyFjTzv8NRVKQCnq8Xub/uwRQDIRbmwtT3Blbk9WXzI5OTM5OTc5K/AV3XoLSkBB0Qw9va1vFEBIpJiv2QZQmLCv2QZaDVJFR0lPTkFMX1JBSUxgAXEAAAAAAAAAAApwGhFubC1PcGVuT1ZfMjk5Mzk5NyEr8BXdegtKQCnRDD29rW8UQDIRbmwtT3Blbk9WXzI5OTQwMDA56zTSUnkLSkBBPcCkQoZvFEBImLCv2QZQkLGv2QZaBFdBTEtgAWkAAAAAAAAAAHEAAAAAAAAAAAqaAQoESUMyOBIiMjAyNjEyMjNfMTM6MzRfbmwtT3Blbk9WXzM5OTE5NDQxNBoRbmwtT3Blbk9WXzI5OTQwMDAh6zTSUnkLSkApPcCkQoZvFEAyEW5sLU9wZW5PVl8zMTYwMTIyOYNMMnIW/klAQSM9+4D2mRdASICzr9kGULTDr9kGWg1SRUdJT05BTF9SQUlMYAFpAAAAAAAAAAA=",
+"legs": [
+{
+"mode": "REGIONAL_RAIL",
+"from": {
+"name": "Leiden Centraal",
+"stopId": "nl-OpenOV_2993343",
+"parentId": "nl-OpenOV_stoparea:18039",
+"importance": 0.012835323810577393,
+"lat": 52.16571000000001,
+"lon": 4.481440000000001,
+"tz": "Europe/Brussels",
+"departure": "2026-12-23T13:29:00Z",
+"scheduledDeparture": "2026-12-23T13:27:00Z",
+"scheduledTrack": "5b",
+"track": "5b",
+"vertexType": "TRANSIT",
+"pickupType": "NORMAL",
+"dropoffType": "NORMAL",
+"cancelled": false,
+"arrivalTimestampReason": "PREDICTED",
+"departureTimestampReason": "PREDICTED",
+"alerts": [
+{
+"communicationPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Staking schoonmakers / Strike by cleaning staff",
+"descriptionText": "Vanwege een staking van een deel van de schoonmakers vragen wij u om uw afval\nmee te nemen bij het verlaten van de trein en het station. / Due to a strike by\nthe cleaning staff, please take your rubbish with you when you leave the train."
+},
+{
+"communicationPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Dienstregeling in de kerstvakantie",
+"descriptionText": "Vanaf 21 december tot en met 31 december, rijdt NS op enkele trajecten minder\ntreinen in de spits. Ook sommige regionale vervoerders rijden een aangepaste\ndienstregeling tijdens de kerstvakantie en oud en nieuw. Plan uw reis in de app."
+}
+],
+"modes": [
+"REGIONAL_RAIL",
+"BUS"
+]
+},
+"to": {
+"name": "Utrecht Centraal",
+"stopId": "nl-OpenOV_2993997",
+"parentId": "nl-OpenOV_stoparea:17843",
+"importance": 0.029383759945631027,
+"lat": 52.08968699999999,
+"lon": 5.1090612,
+"level": 0.0,
+"tz": "Europe/Brussels",
+"arrival": "2026-12-23T14:18:00Z",
+"scheduledArrival": "2026-12-23T14:18:00Z",
+"scheduledTrack": "18",
+"track": "18",
+"vertexType": "TRANSIT",
+"pickupType": "NORMAL",
+"dropoffType": "NORMAL",
+"cancelled": false,
+"arrivalTimestampReason": "PREDICTED",
+"departureTimestampReason": "PREDICTED",
+"alerts": [
+{
+"communicationPeriod": [
+{
+"start": "2027-06-06T23:00:00Z",
+"end": "2027-06-28T03:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-06-06T23:00:00Z",
+"end": "2027-06-28T03:00:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Utrecht - 's-Hertogenbosch; Utrecht - Tiel.",
+"descriptionText": "Door werkzaamheden: tussen Houten en Geldermalsen rijden er bussen."
+},
+{
+"communicationPeriod": [
+{
+"start": "2027-02-08T00:00:00Z",
+"end": "2027-02-18T00:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-02-08T00:00:00Z",
+"end": "2027-02-18T00:00:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Amsterdam Zuid.",
+"descriptionText": "Door werkzaamheden: van, via en naar Amsterdam Zuid rijden er minder treinen."
+},
+{
+"communicationPeriod": [
+{
+"start": "2027-03-29T23:00:00Z",
+"end": "2027-04-08T23:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-03-29T23:00:00Z",
+"end": "2027-04-08T23:00:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Amsterdam Zuid.",
+"descriptionText": "Door werkzaamheden: van, via en naar Amsterdam Zuid rijden er minder treinen."
+},
+{
+"communicationPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Staking schoonmakers / Strike by cleaning staff",
+"descriptionText": "Vanwege een staking van een deel van de schoonmakers vragen wij u om uw afval\nmee te nemen bij het verlaten van de trein en het station. / Due to a strike by\nthe cleaning staff, please take your rubbish with you when you leave the train."
+},
+{
+"communicationPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Dienstregeling in de kerstvakantie",
+"descriptionText": "Vanaf 21 december tot en met 31 december, rijdt NS op enkele trajecten minder\ntreinen in de spits. Ook sommige regionale vervoerders rijden een aangepaste\ndienstregeling tijdens de kerstvakantie en oud en nieuw. Plan uw reis in de app."
+},
+{
+"communicationPeriod": [
+{
+"start": "2027-02-13T17:00:00Z",
+"end": "2027-02-18T22:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-02-13T17:00:00Z",
+"end": "2027-02-18T22:00:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "OTHER_EFFECT",
+"effectDetail": "De extra reistijd verschilt per reis.",
+"headerText": "Amsterdam - München - Innsbruck.",
+"descriptionText": "Door werkzaamheden: tussen Utrecht Centraal en Oberhausen Centraal is de internationale dienstregeling aangepast."
+},
+{
+"communicationPeriod": [
+{
+"start": "2027-02-13T20:00:00Z",
+"end": "2027-02-18T22:59:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-02-13T20:00:00Z",
+"end": "2027-02-18T22:59:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "OTHER_EFFECT",
+"effectDetail": "De extra reistijd verschilt per reis.",
+"headerText": "Amsterdam - Köln - Zürich HB.",
+"descriptionText": "Door werkzaamheden: tussen Utrecht Centraal en Keulen Centraal is de internationale dienstregeling aangepast."
+}
+],
+"modes": [
+"HIGHSPEED_RAIL",
+"LONG_DISTANCE",
+"NIGHT_RAIL",
+"REGIONAL_RAIL",
+"BUS"
+]
+},
+"duration": 2940,
+"startTime": "2026-12-23T13:29:00Z",
+"endTime": "2026-12-23T14:18:00Z",
+"scheduledStartTime": "2026-12-23T13:27:00Z",
+"scheduledEndTime": "2026-12-23T14:18:00Z",
+"realTime": true,
+"scheduled": true,
+"interlineWithPreviousLeg": false,
+"headsign": "Venlo",
+"tripFrom": {
+"name": "Dordrecht",
+"stopId": "nl-OpenOV_2992492",
+"parentId": "nl-OpenOV_stoparea:18308",
+"importance": 0.011607645079493523,
+"lat": 51.807339999999996,
+"lon": 4.667711999999999,
+"tz": "Europe/Brussels",
+"departure": "2026-12-23T12:35:00Z",
+"scheduledDeparture": "2026-12-23T12:34:00Z",
+"scheduledTrack": "2",
+"track": "2",
+"vertexType": "TRANSIT",
+"pickupType": "NORMAL",
+"dropoffType": "NOT_ALLOWED",
+"cancelled": false,
+"departureTimestampReason": "PREDICTED",
+"alerts": [
+{
+"communicationPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Staking schoonmakers / Strike by cleaning staff",
+"descriptionText": "Vanwege een staking van een deel van de schoonmakers vragen wij u om uw afval\nmee te nemen bij het verlaten van de trein en het station. / Due to a strike by\nthe cleaning staff, please take your rubbish with you when you leave the train."
+},
+{
+"communicationPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Dienstregeling in de kerstvakantie",
+"descriptionText": "Vanaf 21 december tot en met 31 december, rijdt NS op enkele trajecten minder\ntreinen in de spits. Ook sommige regionale vervoerders rijden een aangepaste\ndienstregeling tijdens de kerstvakantie en oud en nieuw. Plan uw reis in de app."
+}
+],
+"modes": [
+"REGIONAL_RAIL",
+"BUS"
+]
+},
+"tripTo": {
+"name": "Venlo",
+"stopId": "nl-OpenOV_2994090",
+"parentId": "nl-OpenOV_stoparea:18284",
+"importance": 0.0042771631851792336,
+"lat": 51.364439999999995,
+"lon": 6.171666000000001,
+"tz": "Europe/Brussels",
+"arrival": "2026-12-23T15:58:00Z",
+"scheduledArrival": "2026-12-23T15:58:00Z",
+"scheduledTrack": "3",
+"track": "3",
+"vertexType": "TRANSIT",
+"pickupType": "NOT_ALLOWED",
+"dropoffType": "NORMAL",
+"cancelled": false,
+"arrivalTimestampReason": "PREDICTED",
+"alerts": [
+{
+"communicationPeriod": [
+{
+"start": "2027-05-28T23:00:00Z",
+"end": "2027-06-07T03:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-05-28T23:00:00Z",
+"end": "2027-06-07T03:00:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Eindhoven - Venlo.",
+"descriptionText": "Door werkzaamheden: tussen Helmond en Blerick rijden er bussen."
+},
+{
+"communicationPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Staking schoonmakers / Strike by cleaning staff",
+"descriptionText": "Vanwege een staking van een deel van de schoonmakers vragen wij u om uw afval\nmee te nemen bij het verlaten van de trein en het station. / Due to a strike by\nthe cleaning staff, please take your rubbish with you when you leave the train."
+},
+{
+"communicationPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Dienstregeling in de kerstvakantie",
+"descriptionText": "Vanaf 21 december tot en met 31 december, rijdt NS op enkele trajecten minder\ntreinen in de spits. Ook sommige regionale vervoerders rijden een aangepaste\ndienstregeling tijdens de kerstvakantie en oud en nieuw. Plan uw reis in de app."
+}
+],
+"modes": [
+"REGIONAL_RAIL",
+"BUS"
+]
+},
+"routeId": "nl-OpenOV_166208",
+"routeUrl": "",
+"directionId": "0",
+"routeType": 2,
+"agencyName": "NS",
+"agencyUrl": "http://www.ns.nl",
+"agencyFareUrl": "",
+"agencyId": "NS",
+"tripId": "20261223_13:34_nl-OpenOV_399211355",
+"routeShortName": "IC31",
+"routeLongName": "Dordrecht <-> Venlo",
+"tripShortName": "3153",
+"displayName": "IC31",
+"cancelled": false,
+"source": "nl_OpenOV.gtfs.zip/stop_times.txt:1834930:1834948",
+"bikesAllowed": true,
+"wheelchairAccessible": "NOT_ACCESSIBLE",
+"reservation": "NONE",
+"alternatives": []
+},
+{
+"mode": "WALK",
+"from": {
+"name": "Utrecht Centraal",
+"stopId": "nl-OpenOV_2993997",
+"parentId": "nl-OpenOV_stoparea:17843",
+"importance": 0.029383759945631027,
+"lat": 52.08968699999999,
+"lon": 5.1090612,
+"level": 0.0,
+"tz": "Europe/Brussels",
+"arrival": "2026-12-23T14:18:00Z",
+"departure": "2026-12-23T14:18:00Z",
+"scheduledArrival": "2026-12-23T14:18:00Z",
+"scheduledDeparture": "2026-12-23T14:18:00Z",
+"scheduledTrack": "18",
+"track": "18",
+"vertexType": "TRANSIT",
+"cancelled": false,
+"arrivalTimestampReason": "PREDICTED",
+"departureTimestampReason": "PREDICTED",
+"alerts": [
+{
+"communicationPeriod": [
+{
+"start": "2027-06-06T23:00:00Z",
+"end": "2027-06-28T03:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-06-06T23:00:00Z",
+"end": "2027-06-28T03:00:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Utrecht - 's-Hertogenbosch; Utrecht - Tiel.",
+"descriptionText": "Door werkzaamheden: tussen Houten en Geldermalsen rijden er bussen."
+},
+{
+"communicationPeriod": [
+{
+"start": "2027-02-08T00:00:00Z",
+"end": "2027-02-18T00:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-02-08T00:00:00Z",
+"end": "2027-02-18T00:00:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Amsterdam Zuid.",
+"descriptionText": "Door werkzaamheden: van, via en naar Amsterdam Zuid rijden er minder treinen."
+},
+{
+"communicationPeriod": [
+{
+"start": "2027-03-29T23:00:00Z",
+"end": "2027-04-08T23:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-03-29T23:00:00Z",
+"end": "2027-04-08T23:00:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Amsterdam Zuid.",
+"descriptionText": "Door werkzaamheden: van, via en naar Amsterdam Zuid rijden er minder treinen."
+},
+{
+"communicationPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Staking schoonmakers / Strike by cleaning staff",
+"descriptionText": "Vanwege een staking van een deel van de schoonmakers vragen wij u om uw afval\nmee te nemen bij het verlaten van de trein en het station. / Due to a strike by\nthe cleaning staff, please take your rubbish with you when you leave the train."
+},
+{
+"communicationPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Dienstregeling in de kerstvakantie",
+"descriptionText": "Vanaf 21 december tot en met 31 december, rijdt NS op enkele trajecten minder\ntreinen in de spits. Ook sommige regionale vervoerders rijden een aangepaste\ndienstregeling tijdens de kerstvakantie en oud en nieuw. Plan uw reis in de app."
+},
+{
+"communicationPeriod": [
+{
+"start": "2027-02-13T17:00:00Z",
+"end": "2027-02-18T22:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-02-13T17:00:00Z",
+"end": "2027-02-18T22:00:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "OTHER_EFFECT",
+"effectDetail": "De extra reistijd verschilt per reis.",
+"headerText": "Amsterdam - München - Innsbruck.",
+"descriptionText": "Door werkzaamheden: tussen Utrecht Centraal en Oberhausen Centraal is de internationale dienstregeling aangepast."
+},
+{
+"communicationPeriod": [
+{
+"start": "2027-02-13T20:00:00Z",
+"end": "2027-02-18T22:59:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-02-13T20:00:00Z",
+"end": "2027-02-18T22:59:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "OTHER_EFFECT",
+"effectDetail": "De extra reistijd verschilt per reis.",
+"headerText": "Amsterdam - Köln - Zürich HB.",
+"descriptionText": "Door werkzaamheden: tussen Utrecht Centraal en Keulen Centraal is de internationale dienstregeling aangepast."
+}
+],
+"modes": [
+"HIGHSPEED_RAIL",
+"LONG_DISTANCE",
+"NIGHT_RAIL",
+"REGIONAL_RAIL",
+"BUS"
+]
+},
+"to": {
+"name": "Utrecht Centraal",
+"stopId": "nl-OpenOV_2994000",
+"parentId": "nl-OpenOV_stoparea:17843",
+"importance": 0.029383759945631027,
+"lat": 52.089639999999996,
+"lon": 5.108910599999999,
+"level": 0.0,
+"tz": "Europe/Brussels",
+"arrival": "2026-12-23T14:20:00Z",
+"scheduledArrival": "2026-12-23T14:20:00Z",
+"scheduledTrack": "19",
+"track": "19",
+"vertexType": "TRANSIT",
+"modes": [
+"HIGHSPEED_RAIL",
+"LONG_DISTANCE",
+"NIGHT_RAIL",
+"REGIONAL_RAIL",
+"BUS"
+]
+},
+"duration": 120,
+"startTime": "2026-12-23T14:18:00Z",
+"endTime": "2026-12-23T14:20:00Z",
+"scheduledStartTime": "2026-12-23T14:18:00Z",
+"scheduledEndTime": "2026-12-23T14:20:00Z",
+"realTime": false,
+"scheduled": false,
+"cancelled": false
+},
+{
+"mode": "REGIONAL_RAIL",
+"from": {
+"name": "Utrecht Centraal",
+"stopId": "nl-OpenOV_2994000",
+"parentId": "nl-OpenOV_stoparea:17843",
+"importance": 0.029383759945631027,
+"lat": 52.089639999999996,
+"lon": 5.108910599999999,
+"level": 0.0,
+"tz": "Europe/Brussels",
+"departure": "2026-12-23T14:24:00Z",
+"scheduledDeparture": "2026-12-23T14:24:00Z",
+"scheduledTrack": "19",
+"track": "19",
+"vertexType": "TRANSIT",
+"pickupType": "NORMAL",
+"dropoffType": "NORMAL",
+"cancelled": false,
+"arrivalTimestampReason": "PREDICTED",
+"departureTimestampReason": "PREDICTED",
+"alerts": [
+{
+"communicationPeriod": [
+{
+"start": "2027-04-28T23:00:00Z",
+"end": "2027-05-03T03:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-04-28T23:00:00Z",
+"end": "2027-05-03T03:00:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Amsterdam - Utrecht.",
+"descriptionText": "Door werkzaamheden: tussen Amsterdam Centraal en Amsterdam Muiderpoort is de dienstregeling aangepast."
+},
+{
+"communicationPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Staking schoonmakers / Strike by cleaning staff",
+"descriptionText": "Vanwege een staking van een deel van de schoonmakers vragen wij u om uw afval\nmee te nemen bij het verlaten van de trein en het station. / Due to a strike by\nthe cleaning staff, please take your rubbish with you when you leave the train."
+},
+{
+"communicationPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Dienstregeling in de kerstvakantie",
+"descriptionText": "Vanaf 21 december tot en met 31 december, rijdt NS op enkele trajecten minder\ntreinen in de spits. Ook sommige regionale vervoerders rijden een aangepaste\ndienstregeling tijdens de kerstvakantie en oud en nieuw. Plan uw reis in de app."
+},
+{
+"communicationPeriod": [
+{
+"start": "2027-02-13T17:00:00Z",
+"end": "2027-02-18T22:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-02-13T17:00:00Z",
+"end": "2027-02-18T22:00:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "OTHER_EFFECT",
+"effectDetail": "De extra reistijd verschilt per reis.",
+"headerText": "Amsterdam - München - Innsbruck.",
+"descriptionText": "Door werkzaamheden: tussen Utrecht Centraal en Oberhausen Centraal is de internationale dienstregeling aangepast."
+},
+{
+"communicationPeriod": [
+{
+"start": "2027-02-13T20:00:00Z",
+"end": "2027-02-18T22:59:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-02-13T20:00:00Z",
+"end": "2027-02-18T22:59:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "OTHER_EFFECT",
+"effectDetail": "De extra reistijd verschilt per reis.",
+"headerText": "Amsterdam - Köln - Zürich HB.",
+"descriptionText": "Door werkzaamheden: tussen Utrecht Centraal en Keulen Centraal is de internationale dienstregeling aangepast."
+}
+],
+"modes": [
+"HIGHSPEED_RAIL",
+"LONG_DISTANCE",
+"NIGHT_RAIL",
+"REGIONAL_RAIL",
+"BUS"
+]
+},
+"to": {
+"name": "Arnhem Centraal",
+"stopId": "nl-OpenOV_3160122",
+"parentId": "nl-OpenOV_stoparea:183059",
+"importance": 0.016182037070393562,
+"lat": 51.98506,
+"lon": 5.9003544,
+"tz": "Europe/Brussels",
+"arrival": "2026-12-23T14:59:00Z",
+"scheduledArrival": "2026-12-23T14:59:00Z",
+"scheduledTrack": "8",
+"track": "8",
+"vertexType": "TRANSIT",
+"pickupType": "NORMAL",
+"dropoffType": "NORMAL",
+"cancelled": false,
+"arrivalTimestampReason": "PREDICTED",
+"departureTimestampReason": "PREDICTED",
+"alerts": [
+{
+"communicationPeriod": [
+{
+"start": "2027-02-20T00:00:00Z",
+"end": "2027-03-01T00:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-02-20T00:00:00Z",
+"end": "2027-03-01T00:00:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Ede-Wageningen - Arnhem.",
+"descriptionText": "Door werkzaamheden: tussen Ede-Wageningen en Arnhem Centraal rijden er bussen."
+},
+{
+"communicationPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Staking schoonmakers / Strike by cleaning staff",
+"descriptionText": "Vanwege een staking van een deel van de schoonmakers vragen wij u om uw afval\nmee te nemen bij het verlaten van de trein en het station. / Due to a strike by\nthe cleaning staff, please take your rubbish with you when you leave the train."
+},
+{
+"communicationPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Dienstregeling in de kerstvakantie",
+"descriptionText": "Vanaf 21 december tot en met 31 december, rijdt NS op enkele trajecten minder\ntreinen in de spits. Ook sommige regionale vervoerders rijden een aangepaste\ndienstregeling tijdens de kerstvakantie en oud en nieuw. Plan uw reis in de app."
+},
+{
+"communicationPeriod": [
+{
+"start": "2027-02-13T17:00:00Z",
+"end": "2027-02-18T22:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-02-13T17:00:00Z",
+"end": "2027-02-18T22:00:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "OTHER_EFFECT",
+"effectDetail": "De extra reistijd verschilt per reis.",
+"headerText": "Amsterdam - München - Innsbruck.",
+"descriptionText": "Door werkzaamheden: tussen Utrecht Centraal en Oberhausen Centraal is de internationale dienstregeling aangepast."
+},
+{
+"communicationPeriod": [
+{
+"start": "2027-02-13T20:00:00Z",
+"end": "2027-02-18T22:59:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2027-02-13T20:00:00Z",
+"end": "2027-02-18T22:59:00Z"
+}
+],
+"cause": "CONSTRUCTION",
+"causeDetail": "door werkzaamheden",
+"effect": "OTHER_EFFECT",
+"effectDetail": "De extra reistijd verschilt per reis.",
+"headerText": "Amsterdam - Köln - Zürich HB.",
+"descriptionText": "Door werkzaamheden: tussen Utrecht Centraal en Keulen Centraal is de internationale dienstregeling aangepast."
+}
+],
+"modes": [
+"HIGHSPEED_RAIL",
+"LONG_DISTANCE",
+"NIGHT_RAIL",
+"REGIONAL_RAIL",
+"BUS"
+]
+},
+"duration": 2100,
+"startTime": "2026-12-23T14:24:00Z",
+"endTime": "2026-12-23T14:59:00Z",
+"scheduledStartTime": "2026-12-23T14:24:00Z",
+"scheduledEndTime": "2026-12-23T14:59:00Z",
+"realTime": true,
+"scheduled": true,
+"interlineWithPreviousLeg": false,
+"headsign": "Nijmegen",
+"tripFrom": {
+"name": "Den Helder",
+"stopId": "nl-OpenOV_2993013",
+"parentId": "nl-OpenOV_stoparea:17865",
+"importance": 0.0016756971599534154,
+"lat": 52.95660399999999,
+"lon": 4.7607307,
+"tz": "Europe/Brussels",
+"departure": "2026-12-23T12:34:00Z",
+"scheduledDeparture": "2026-12-23T12:34:00Z",
+"scheduledTrack": "3",
+"track": "3",
+"vertexType": "TRANSIT",
+"pickupType": "NORMAL",
+"dropoffType": "NOT_ALLOWED",
+"cancelled": false,
+"departureTimestampReason": "PREDICTED",
+"alerts": [
+{
+"communicationPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Staking schoonmakers / Strike by cleaning staff",
+"descriptionText": "Vanwege een staking van een deel van de schoonmakers vragen wij u om uw afval\nmee te nemen bij het verlaten van de trein en het station. / Due to a strike by\nthe cleaning staff, please take your rubbish with you when you leave the train."
+},
+{
+"communicationPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Dienstregeling in de kerstvakantie",
+"descriptionText": "Vanaf 21 december tot en met 31 december, rijdt NS op enkele trajecten minder\ntreinen in de spits. Ook sommige regionale vervoerders rijden een aangepaste\ndienstregeling tijdens de kerstvakantie en oud en nieuw. Plan uw reis in de app."
+}
+],
+"modes": [
+"REGIONAL_RAIL",
+"BUS"
+]
+},
+"tripTo": {
+"name": "Nijmegen",
+"stopId": "nl-OpenOV_2993526",
+"parentId": "nl-OpenOV_stoparea:17857",
+"importance": 0.009477037936449051,
+"lat": 51.843419999999995,
+"lon": 5.852528599999999,
+"tz": "Europe/Brussels",
+"arrival": "2026-12-23T15:17:00Z",
+"scheduledArrival": "2026-12-23T15:17:00Z",
+"scheduledTrack": "3",
+"track": "3",
+"vertexType": "TRANSIT",
+"pickupType": "NOT_ALLOWED",
+"dropoffType": "NORMAL",
+"cancelled": false,
+"arrivalTimestampReason": "PREDICTED",
+"alerts": [
+{
+"communicationPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-10T14:32:00Z",
+"end": "2027-04-01T21:50:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Staking schoonmakers / Strike by cleaning staff",
+"descriptionText": "Vanwege een staking van een deel van de schoonmakers vragen wij u om uw afval\nmee te nemen bij het verlaten van de trein en het station. / Due to a strike by\nthe cleaning staff, please take your rubbish with you when you leave the train."
+},
+{
+"communicationPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"impactPeriod": [
+{
+"start": "2026-12-16T23:53:00Z",
+"end": "2026-12-31T19:00:00Z"
+}
+],
+"cause": "UNKNOWN_CAUSE",
+"effect": "UNKNOWN_EFFECT",
+"headerText": "Dienstregeling in de kerstvakantie",
+"descriptionText": "Vanaf 21 december tot en met 31 december, rijdt NS op enkele trajecten minder\ntreinen in de spits. Ook sommige regionale vervoerders rijden een aangepaste\ndienstregeling tijdens de kerstvakantie en oud en nieuw. Plan uw reis in de app."
+}
+],
+"modes": [
+"REGIONAL_RAIL",
+"BUS"
+]
+},
+"routeId": "nl-OpenOV_166205",
+"routeUrl": "",
+"directionId": "0",
+"routeType": 2,
+"agencyName": "NS",
+"agencyUrl": "http://www.ns.nl",
+"agencyFareUrl": "",
+"agencyId": "NS",
+"tripId": "20261223_13:34_nl-OpenOV_399194414",
+"routeShortName": "IC28",
+"routeLongName": "Den Helder <-> Nijmegen",
+"tripShortName": "2853",
+"displayName": "IC28",
+"cancelled": false,
+"source": "nl_OpenOV.gtfs.zip/stop_times.txt:1818455:1818472",
+"bikesAllowed": true,
+"wheelchairAccessible": "NOT_ACCESSIBLE",
+"reservation": "NONE",
+"alternatives": []
+}
+]
+},
+{
+"duration": 1080,
+"startTime": "2026-12-23T13:00:00Z",
+"endTime": "2026-12-23T13:18:00Z",
+"transfers": 0,
+"id": "CoYBCgMzMDASIjIwMjYxMjIzXzEzOjAxX25sLU9wZW5PVl80MDg1NTg3NTUaEW5sLU9wZW5PVl8zODk0ODI0IQPrOH6oJkpAKTo2AvG6bhNAMhFubC1PcGVuT1ZfMzg5NDkyMzlAmNu93CdKQEHGwDqOH8oTQEiUi6/ZBlDUkq/ZBloDQlVTYAEKfBoRbmwtT3Blbk9WXzM4OTQ5MjMhQJjbvdwnSkApxsA6jh/KE0AyL2V1LWZsaXhidXNfN2VkOTY3NWItNzJiMi00NDFmLThjNTItYzMyMzNmOTY1NzhhOcdAnl2+J0pAQUw+dhcoyRNASNSSr9kGUIiUr9kGWgRXQUxLYAE=",
+"legs": [
+{
+"mode": "BUS",
+"from": {
+"name": "Amstelveen, Amstelveen Busstation",
+"stopId": "nl-OpenOV_3894824",
+"parentId": "nl-OpenOV_NL:S:57240010",
+"importance": 0.0005112316575832665,
+"lat": 52.302017,
+"lon": 4.858134999999999,
+"tz": "Europe/Brussels",
+"departure": "2026-12-23T13:00:00Z",
+"scheduledDeparture": "2026-12-23T12:59:00Z",
+"scheduledTrack": "H",
+"track": "H",
+"vertexType": "TRANSIT",
+"pickupType": "NORMAL",
+"dropoffType": "NORMAL",
+"cancelled": false,
+"arrivalTimestampReason": "PREDICTED",
+"departureTimestampReason": "PREDICTED",
+"modes": [
+"BUS"
+]
+},
+"to": {
+"name": "Amsterdam, Station Bijlmer ArenA",
+"stopId": "nl-OpenOV_3894923",
+"parentId": "nl-OpenOV_NL:S:30000559",
+"importance": 0.013598484918475151,
+"lat": 52.31142399999999,
+"lon": 4.947386,
+"tz": "Europe/Brussels",
+"arrival": "2026-12-23T13:15:00Z",
+"scheduledArrival": "2026-12-23T13:15:00Z",
+"scheduledTrack": "A",
+"track": "A",
+"vertexType": "TRANSIT",
+"pickupType": "NOT_ALLOWED",
+"dropoffType": "NORMAL",
+"cancelled": false,
+"arrivalTimestampReason": "PROPAGATED",
+"modes": [
+"COACH",
+"REGIONAL_RAIL",
+"SUBWAY",
+"BUS"
+]
+},
+"duration": 900,
+"startTime": "2026-12-23T13:00:00Z",
+"endTime": "2026-12-23T13:15:00Z",
+"scheduledStartTime": "2026-12-23T12:59:00Z",
+"scheduledEndTime": "2026-12-23T13:15:00Z",
+"realTime": true,
+"scheduled": true,
+"interlineWithPreviousLeg": false,
+"headsign": "Bijlmer ArenA Amsterdam",
+"tripFrom": {
+"name": "Haarlem, Station",
+"stopId": "nl-OpenOV_3894420",
+"parentId": "nl-OpenOV_NL:S:55000050",
+"importance": 0.0009276883210986853,
+"lat": 52.38742399999999,
+"lon": 4.638771,
+"tz": "Europe/Brussels",
+"departure": "2026-12-23T12:02:00Z",
+"scheduledDeparture": "2026-12-23T12:01:00Z",
+"scheduledTrack": "K",
+"track": "K",
+"vertexType": "TRANSIT",
+"pickupType": "NORMAL",
+"dropoffType": "NOT_ALLOWED",
+"cancelled": false,
+"departureTimestampReason": "PREDICTED",
+"modes": [
+"BUS"
+]
+},
+"tripTo": {
+"name": "Amsterdam, Station Bijlmer ArenA",
+"stopId": "nl-OpenOV_3894923",
+"parentId": "nl-OpenOV_NL:S:30000559",
+"importance": 0.013598484918475151,
+"lat": 52.31142399999999,
+"lon": 4.947386,
+"tz": "Europe/Brussels",
+"arrival": "2026-12-23T13:15:00Z",
+"scheduledArrival": "2026-12-23T13:15:00Z",
+"scheduledTrack": "A",
+"track": "A",
+"vertexType": "TRANSIT",
+"pickupType": "NOT_ALLOWED",
+"dropoffType": "NORMAL",
+"cancelled": false,
+"arrivalTimestampReason": "PROPAGATED",
+"modes": [
+"COACH",
+"REGIONAL_RAIL",
+"SUBWAY",
+"BUS"
+]
+},
+"routeId": "nl-OpenOV_167331",
+"routeUrl": "",
+"directionId": "0",
+"routeColor": "77216f",
+"routeTextColor": "ffffff",
+"routeType": 3,
+"agencyName": "Connexxion",
+"agencyUrl": "http://www.connexxion.nl",
+"agencyFareUrl": "",
+"agencyId": "CXX",
+"tripId": "20261223_13:01_nl-OpenOV_408558755",
+"routeShortName": "300",
+"routeLongName": "Haarlem Station - Amsterdam Bijlmer ArenA",
+"tripShortName": "",
+"displayName": "300",
+"cancelled": false,
+"source": "nl_OpenOV.gtfs.zip/stop_times.txt:6454965:6454986",
+"bikesAllowed": false,
+"wheelchairAccessible": "NOT_ACCESSIBLE",
+"reservation": "NONE",
+"alternatives": []
+},
+{
+"mode": "WALK",
+"from": {
+"name": "Amsterdam, Station Bijlmer ArenA",
+"stopId": "nl-OpenOV_3894923",
+"parentId": "nl-OpenOV_NL:S:30000559",
+"importance": 0.013598484918475151,
+"lat": 52.31142399999999,
+"lon": 4.947386,
+"tz": "Europe/Brussels",
+"arrival": "2026-12-23T13:15:00Z",
+"departure": "2026-12-23T13:15:00Z",
+"scheduledArrival": "2026-12-23T13:15:00Z",
+"scheduledDeparture": "2026-12-23T13:15:00Z",
+"scheduledTrack": "A",
+"track": "A",
+"vertexType": "TRANSIT",
+"cancelled": false,
+"arrivalTimestampReason": "PROPAGATED",
+"modes": [
+"COACH",
+"REGIONAL_RAIL",
+"SUBWAY",
+"BUS"
+]
+},
+"to": {
+"name": "Amsterdam Bijlmer Arena",
+"stopId": "eu-flixbus_7ed9675b-72b2-441f-8c52-c3233f96578a",
+"importance": 0.013598484918475151,
+"lat": 52.31049699999999,
+"lon": 4.946442000000001,
+"tz": "Europe/Brussels",
+"arrival": "2026-12-23T13:18:00Z",
+"scheduledArrival": "2026-12-23T13:18:00Z",
+"vertexType": "TRANSIT",
+"modes": [
+"COACH",
+"REGIONAL_RAIL",
+"SUBWAY",
+"BUS"
+]
+},
+"duration": 180,
+"startTime": "2026-12-23T13:15:00Z",
+"endTime": "2026-12-23T13:18:00Z",
+"scheduledStartTime": "2026-12-23T13:15:00Z",
+"scheduledEndTime": "2026-12-23T13:18:00Z",
+"realTime": false,
+"scheduled": false,
+"distance": 185.0
+}
+]
+}
+],
+"direct": []
+}

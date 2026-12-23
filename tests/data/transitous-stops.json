@@ -1,0 +1,389 @@
+[
+{
+"type": "STOP",
+"tokens": [
+[
+0.0,
+10.0
+],
+[
+11.0,
+10.0
+]
+],
+"name": "Amstelveen, Amstelveen Busstation",
+"id": "nl-OpenOV_NL:S:57240010",
+"lat": 52.302414,
+"lon": 4.8579539999999986,
+"country": "NL",
+"tz": "Europe/Amsterdam",
+"areas": [
+{
+"name": "Nederland",
+"adminLevel": 2.0,
+"matched": false,
+"unique": false,
+"default": false
+},
+{
+"name": "Nederland",
+"adminLevel": 3.0,
+"matched": false,
+"unique": false,
+"default": false
+},
+{
+"name": "Noord-Holland",
+"adminLevel": 4.0,
+"matched": false,
+"unique": false,
+"default": false
+},
+{
+"name": "Amstelveen",
+"adminLevel": 8.0,
+"matched": false,
+"unique": true,
+"default": true
+},
+{
+"name": "Amstelveen",
+"adminLevel": 10.0,
+"matched": false,
+"unique": false,
+"default": false
+}
+],
+"score": -26.90257453918457,
+"modes": [
+"BUS"
+],
+"importance": 0.0005112316575832665
+},
+{
+"type": "STOP",
+"tokens": [
+[
+0.0,
+10.0
+],
+[
+11.0,
+10.0
+]
+],
+"name": "Åbo busstation",
+"id": "fi-fintraffic_FTG:Quay:487417",
+"lat": 60.456905,
+"lon": 22.266658999999997,
+"country": "FI",
+"tz": "Europe/Helsinki",
+"areas": [
+{
+"name": "Finland",
+"adminLevel": 2.0,
+"matched": false,
+"unique": false,
+"default": false
+},
+{
+"name": "Manner-Suomi",
+"adminLevel": 3.0,
+"matched": false,
+"unique": false,
+"default": false
+},
+{
+"name": "Zuidwest-Finland",
+"adminLevel": 4.0,
+"matched": false,
+"unique": false,
+"default": false
+},
+{
+"name": "Turun seutukunta",
+"adminLevel": 7.0,
+"matched": false,
+"unique": false,
+"default": false
+},
+{
+"name": "Turku",
+"adminLevel": 8.0,
+"matched": false,
+"unique": true,
+"default": true
+},
+{
+"name": "Keskusta",
+"adminLevel": 9.0,
+"matched": false,
+"unique": false,
+"default": false
+},
+{
+"name": "VI",
+"adminLevel": 10.0,
+"matched": false,
+"unique": false,
+"default": false
+}
+],
+"score": -14.776287078857422,
+"modes": [
+"BUS"
+],
+"importance": 0.00028922423371113837
+},
+{
+"type": "STOP",
+"tokens": [
+[
+0.0,
+10.0
+],
+[
+11.0,
+10.0
+]
+],
+"name": "Nijmegen, Busstation",
+"id": "eu-flixbus_dcc0bfeb-9603-11e6-9066-549f350fcb0c",
+"lat": 51.843821999999996,
+"lon": 5.8553,
+"country": "NL",
+"tz": "Europe/Amsterdam",
+"areas": [
+{
+"name": "Nederland",
+"adminLevel": 2.0,
+"matched": false,
+"unique": false,
+"default": false
+},
+{
+"name": "Nederland",
+"adminLevel": 3.0,
+"matched": false,
+"unique": false,
+"default": false
+},
+{
+"name": "Gelderland",
+"adminLevel": 4.0,
+"matched": false,
+"unique": false,
+"default": false
+},
+{
+"name": "Nijmegen",
+"adminLevel": 8.0,
+"matched": false,
+"unique": true,
+"default": true
+},
+{
+"name": "Nijmegen",
+"adminLevel": 10.0,
+"matched": false,
+"unique": false,
+"default": false
+}
+],
+"score": -14.49897575378418,
+"modes": [
+"COACH",
+"BUS"
+],
+"importance": 0.0012782369740307331
+},
+{
+"type": "STOP",
+"tokens": [
+[
+0.0,
+7.0
+],
+[
+8.0,
+8.0
+]
+],
+"name": "Utrecht Centraal",
+"id": "de-DELFI_000008400621",
+"lat": 52.089397,
+"lon": 5.109861,
+"level": 0.0,
+"country": "NL",
+"tz": "Europe/Amsterdam",
+"areas": [
+{
+"name": "Nederland",
+"adminLevel": 2.0,
+"matched": false,
+"unique": false,
+"default": false
+},
+{
+"name": "Nederland",
+"adminLevel": 3.0,
+"matched": false,
+"unique": false,
+"default": false
+},
+{
+"name": "Utrecht",
+"adminLevel": 4.0,
+"matched": false,
+"unique": false,
+"default": false
+},
+{
+"name": "Utrecht",
+"adminLevel": 8.0,
+"matched": false,
+"unique": true,
+"default": true
+},
+{
+"name": "Utrecht",
+"adminLevel": 10.0,
+"matched": false,
+"unique": false,
+"default": false
+}
+],
+"score": -27.98172950744629,
+"modes": [
+"HIGHSPEED_RAIL",
+"LONG_DISTANCE",
+"NIGHT_RAIL",
+"REGIONAL_RAIL",
+"BUS"
+],
+"importance": 0.029383759945631027
+},
+{
+"type": "STOP",
+"tokens": [
+[
+0.0,
+7.0
+],
+[
+8.0,
+8.0
+]
+],
+"name": "Utrecht, Centraal Museum",
+"id": "nl-OpenOV_3924001",
+"lat": 52.083534,
+"lon": 5.124699999999999,
+"country": "NL",
+"tz": "Europe/Amsterdam",
+"areas": [
+{
+"name": "Nederland",
+"adminLevel": 2.0,
+"matched": false,
+"unique": false,
+"default": false
+},
+{
+"name": "Nederland",
+"adminLevel": 3.0,
+"matched": false,
+"unique": false,
+"default": false
+},
+{
+"name": "Utrecht",
+"adminLevel": 4.0,
+"matched": false,
+"unique": false,
+"default": false
+},
+{
+"name": "Utrecht",
+"adminLevel": 8.0,
+"matched": false,
+"unique": true,
+"default": true
+},
+{
+"name": "Utrecht",
+"adminLevel": 10.0,
+"matched": false,
+"unique": false,
+"default": false
+}
+],
+"score": -23.350000381469727,
+"modes": [
+"BUS"
+],
+"importance": 1.0408699381514452e-05
+},
+{
+"type": "STOP",
+"tokens": [
+[
+0.0,
+7.0
+],
+[
+8.0,
+8.0
+]
+],
+"name": "Utrecht Central Station",
+"id": "eu-flixbus_dcbc53ef-9603-11e6-9066-549f350fcb0c",
+"lat": 52.08818,
+"lon": 5.109352,
+"level": 0.0,
+"country": "NL",
+"tz": "Europe/Amsterdam",
+"areas": [
+{
+"name": "Nederland",
+"adminLevel": 2.0,
+"matched": false,
+"unique": false,
+"default": false
+},
+{
+"name": "Nederland",
+"adminLevel": 3.0,
+"matched": false,
+"unique": false,
+"default": false
+},
+{
+"name": "Utrecht",
+"adminLevel": 4.0,
+"matched": false,
+"unique": false,
+"default": false
+},
+{
+"name": "Utrecht",
+"adminLevel": 8.0,
+"matched": false,
+"unique": true,
+"default": true
+},
+{
+"name": "Utrecht",
+"adminLevel": 10.0,
+"matched": false,
+"unique": false,
+"default": false
+}
+],
+"score": -15.4928560256958,
+"modes": [
+"COACH"
+],
+"importance": 0.0001932231243699789
+}
+]
